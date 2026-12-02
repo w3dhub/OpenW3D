@@ -154,7 +154,7 @@ void DirectInput::SDL3_Mouse_Motion_Event(SDL_MouseMotionEvent* evt){
 
 void DirectInput::SDL3_Mouse_Button_Event(SDL_MouseButtonEvent* evt){
 	int index = 0;
-	if(evt->button = 2){
+	if(evt->button == 2){
 		index = 0;
 	}else if(evt->button == 1){
 		index = 1;
