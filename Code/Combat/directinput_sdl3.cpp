@@ -127,7 +127,7 @@ void DirectInput::Eat_Mouse_Held_States (void)
 	return ;
 }
 
-int	DirectInput::Get_Joystick_Axis_State( JoystickAxis axis )
+int	DirectInput::Get_Joystick_Axis_State(JoystickAxis /* axis */)
 {
 	return 0;
 }
