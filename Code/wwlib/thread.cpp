@@ -27,6 +27,7 @@
 #endif
 
 #include <cassert>
+#include <cstdlib>
 
 
 ThreadClass::ThreadClass(const char *thread_name) : mHandle(nullptr), mRunning(false)
