@@ -49,6 +49,7 @@
 #include <stddef.h> //size_t & ptrdiff_t definition
 #include <string.h>
 #include <limits>
+#include <new>
 
 ///////////////////////////////////////////////////////////////////////////////
 // Forward Declarations
