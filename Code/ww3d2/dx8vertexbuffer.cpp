@@ -39,6 +39,7 @@
 //#define VERTEX_BUFFER_LOG
 
 #include "dx8vertexbuffer.h"
+#include "editorresources.h"
 #include "dx8wrapper.h"
 #include "dx8fvf.h"
 #include "dx8caps.h"
@@ -397,6 +398,9 @@ DX8VertexBufferClass::DX8VertexBufferClass(
 
 DX8VertexBufferClass::~DX8VertexBufferClass()
 {
+#ifdef PARAM_EDITING_ON
+	Unregister_Editor_Resource(&VertexBuffer);
+#endif
 #ifdef VERTEX_BUFFER_LOG
 	WWDEBUG_SAY(("VertexBuffer->Release()\n"));
 	_DX8VertexBufferCount--;
@@ -413,6 +417,9 @@ DX8VertexBufferClass::~DX8VertexBufferClass()
 
 void DX8VertexBufferClass::Create_Vertex_Buffer(UsageType usage)
 {
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&VertexBuffer);
+#endif
 	DX8_THREAD_ASSERT();
 	WWASSERT(!VertexBuffer);
 
@@ -435,6 +442,10 @@ void DX8VertexBufferClass::Create_Vertex_Buffer(UsageType usage)
 		((usage&USAGE_DYNAMIC) ? D3DUSAGE_DYNAMIC : 0)|
 		((usage&USAGE_NPATCHES) ? D3DUSAGE_NPATCHES : 0)|
 		((usage&USAGE_SOFTWAREPROCESSING) ? D3DUSAGE_SOFTWAREPROCESSING : 0);
+#ifdef PARAM_EDITING_ON
+	// Persistent editor buffers (including terrain) must be readable for adapter migration.
+	if (!(usage & USAGE_DYNAMIC)) usage_flags &= ~D3DUSAGE_WRITEONLY;
+#endif
 	if (!DX8Wrapper::Get_Current_Caps()->Support_TnL()) {
 		usage_flags|=D3DUSAGE_SOFTWAREPROCESSING;
 	}

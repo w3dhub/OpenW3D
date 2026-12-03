@@ -39,6 +39,7 @@
 //#define INDEX_BUFFER_LOG
 
 #include "dx8indexbuffer.h"
+#include "editorresources.h"
 #include "dx8wrapper.h"
 #include "dx8caps.h"
 #include "sphere.h"
@@ -285,6 +286,9 @@ DX8IndexBufferClass::DX8IndexBufferClass(unsigned short index_count_,UsageType u
 	:
 	IndexBufferClass(BUFFER_TYPE_DX8,index_count_)
 {
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&index_buffer);
+#endif
 	DX8_THREAD_ASSERT();
 	WWASSERT(index_count);
 	unsigned usage_flags=
@@ -292,6 +296,9 @@ DX8IndexBufferClass::DX8IndexBufferClass(unsigned short index_count_,UsageType u
 		((usage&USAGE_DYNAMIC) ? D3DUSAGE_DYNAMIC : 0)|
 		((usage&USAGE_NPATCHES) ? D3DUSAGE_NPATCHES : 0)|
 		((usage&USAGE_SOFTWAREPROCESSING) ? D3DUSAGE_SOFTWAREPROCESSING : 0);
+#ifdef PARAM_EDITING_ON
+	if (!(usage & USAGE_DYNAMIC)) usage_flags &= ~D3DUSAGE_WRITEONLY;
+#endif
 	if (!DX8Wrapper::Get_Current_Caps()->Support_TnL()) {
 		usage_flags|=D3DUSAGE_SOFTWAREPROCESSING;
 	}
@@ -339,6 +346,9 @@ DX8IndexBufferClass::DX8IndexBufferClass(unsigned short index_count_,UsageType u
 
 DX8IndexBufferClass::~DX8IndexBufferClass()
 {
+#ifdef PARAM_EDITING_ON
+	Unregister_Editor_Resource(&index_buffer);
+#endif
 	index_buffer->Release();
 }
 

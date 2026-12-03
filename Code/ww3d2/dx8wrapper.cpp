@@ -77,6 +77,10 @@
 #include "dx8texman.h"
 #include "bound.h"
 #include "soutil.h"
+#ifdef PARAM_EDITING_ON
+#include "editorrendermode.h"
+#include "editorresources.h"
+#endif
 
 const int DEFAULT_RESOLUTION_WIDTH = 800;
 const int DEFAULT_RESOLUTION_HEIGHT = 600;
@@ -163,6 +167,9 @@ static unsigned				last_frame_number_of_DX8_calls						= 0;
 static D3DDISPLAYMODE DesktopMode;
 
 static D3DPRESENT_PARAMETERS								_PresentParameters;
+#ifdef PARAM_EDITING_ON
+static bool _EditorModeResetPending = false;
+#endif
 static DynamicVectorClass<StringClass>					_RenderDeviceNameTable;
 static DynamicVectorClass<StringClass>					_RenderDeviceShortNameTable;
 static DynamicVectorClass<RenderDeviceDescClass>	_RenderDeviceDescriptionTable;
@@ -217,6 +224,9 @@ void Non_Fatal_Log_DX8_ErrorCode(HRESULT res,[[maybe_unused]] const char * file,
 bool DX8Wrapper::Init(void * hwnd, bool lite)
 {
 	WWASSERT(!IsInitted);
+#ifdef PARAM_EDITING_ON
+	_EditorModeResetPending = false;
+#endif
 
 	/*
 	** Initialize all variables!
@@ -539,6 +549,196 @@ bool DX8Wrapper::Reset_Device(void)
 	WWDEBUG_SAY(("Device reset failed\n"));
 	return false;
 }
+
+#ifdef PARAM_EDITING_ON
+// Keep this adapter separate from the runtime's historical Reset_Device path.
+// In particular, a failed Reset must not recreate default-pool textures or report
+// success. The editor keeps its document alive and can retry after device loss.
+class EditorRenderModeAccess : private DX8Wrapper
+{
+	static int Desktop_Bit_Depth(D3DFORMAT format)
+	{
+		switch (format) {
+			case D3DFMT_R5G6B5:
+			case D3DFMT_X1R5G5B5:
+			case D3DFMT_A1R5G5B5:
+			case D3DFMT_A4R4G4B4:
+				return 16;
+			default:
+				return 32;
+		}
+	}
+
+public:
+	static EditorRenderModeResult ChangeDevice(int device)
+	{
+		if (!IsInitted || !D3DDevice || _EditorModeResetPending) return EditorRenderModeResult::DeviceUnavailable;
+		DX8_THREAD_ASSERT();
+		if (FAILED(D3DDevice->TestCooperativeLevel()))
+			return EditorRenderModeResult::DeviceUnavailable;
+		if (!IsWindowed || device < 0 || device >= _RenderDeviceNameTable.Count()) return EditorRenderModeResult::Rejected;
+		const auto &description = _RenderDeviceDescriptionTable[device];
+		const auto &caps = description.Get_Caps();
+		const auto &identifier = description.Get_Adapter_Identifier();
+		const UINT adapter = caps.AdapterOrdinal;
+		D3DDISPLAYMODE desktop{};
+		D3DDEVICE_CREATION_PARAMETERS creation{};
+		if (FAILED(D3DInterface->GetAdapterDisplayMode(adapter, &desktop)) ||
+			FAILED(D3DDevice->GetCreationParameters(&creation))) return EditorRenderModeResult::Rejected;
+		D3DPRESENT_PARAMETERS proposed{};
+		proposed.BackBufferWidth = ResolutionWidth;
+		proposed.BackBufferHeight = ResolutionHeight;
+		proposed.BackBufferCount = 1;
+		proposed.BackBufferFormat = desktop.Format;
+		proposed.SwapEffect = D3DSWAPEFFECT_DISCARD;
+		proposed.PresentationInterval = _PresentParameters.PresentationInterval;
+		proposed.hDeviceWindow = _Hwnd;
+		proposed.Windowed = TRUE;
+		proposed.EnableAutoDepthStencil = TRUE;
+		if (!Find_Z_Mode(desktop.Format, desktop.Format, &proposed.AutoDepthStencilFormat, adapter))
+			return EditorRenderModeResult::Rejected;
+		DX8Caps candidateCaps(D3DInterface, caps, D3DFormat_To_WW3DFormat(desktop.Format), identifier);
+		if (candidateCaps.Get_Vendor() == DX8Caps::VENDOR_ATI) proposed.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+		DWORD flags = creation.BehaviorFlags & ~(D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING | D3DCREATE_SOFTWARE_VERTEXPROCESSING);
+		flags |= (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DCREATE_MIXED_VERTEXPROCESSING : D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+		IDirect3DDevice9 *replacement = nullptr;
+		auto parameters = proposed; // CreateDevice may modify its input.
+		if (FAILED(D3DInterface->CreateDevice(adapter, WW3D_DEVTYPE, _Hwnd, flags, &parameters, &replacement)))
+			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable : EditorRenderModeResult::Rejected;
+
+		// Flush loading before walking resource owners. Rebuild disposable mesh and
+		// dynamic-buffer caches; retain terrain buffers and procedural/font textures.
+		TextureLoader::Flush_Pending_Load_Tasks();
+		Set_Vertex_Buffer(nullptr);
+		Set_Index_Buffer(nullptr, 0);
+		DynamicVBAccessClass::_Deinit();
+		DynamicIBAccessClass::_Deinit();
+		TheDX8MeshRenderer.Invalidate();
+		TheDX8MeshRenderer.Clear_Pending_Delete_Lists();
+		if (!Migrate_Editor_Resources(replacement)) {
+			replacement->Release();
+			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable : EditorRenderModeResult::Rejected;
+		}
+
+		Set_Render_Target(static_cast<IDirect3DSurface9 *>(nullptr));
+		D3DDevice->SetStreamSource(0, nullptr, 0, 0);
+		D3DDevice->SetIndices(nullptr);
+		for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) Set_DX8_Texture(stage, nullptr);
+		D3DDevice->Release();
+		D3DDevice = replacement;
+		CurRenderDevice = device;
+		CurrentAdapterIdentifier = identifier;
+		DesktopMode = desktop;
+		_PresentParameters = proposed;
+		BitDepth = Desktop_Bit_Depth(desktop.Format);
+		IsDeviceLost = false;
+		FrameCount = 0;
+		Compute_Caps(D3DFormat_To_WW3DFormat(desktop.Format));
+		TextureClass::_Init_Filters((TextureClass::TextureFilterMode)WW3D::Get_Texture_Filter());
+		// Preserve non-default global settings (fog ranges, ambient light, etc.).
+		for (unsigned state = 0; state < 256; ++state)
+			if (RenderStates[state] != 0x12345678) D3DDevice->SetRenderState(static_cast<D3DRENDERSTATETYPE>(state), RenderStates[state]);
+		Invalidate_Cached_Render_States();
+		render_state_changed = 0xffffffff;
+		Set_Default_Global_Render_States();
+		return EditorRenderModeResult::Applied;
+	}
+
+	static EditorRenderModeResult Apply(int width, int height, int bits, bool windowed)
+	{
+		if (!IsInitted || !D3DDevice) return EditorRenderModeResult::DeviceUnavailable;
+		DX8_THREAD_ASSERT();
+		if (width <= 0 || height <= 0 || (bits != 16 && bits != 24 && bits != 32)) {
+			if (_EditorModeResetPending || FAILED(D3DDevice->TestCooperativeLevel())) return EditorRenderModeResult::DeviceUnavailable;
+			return EditorRenderModeResult::Rejected;
+		}
+
+		auto previous = _PresentParameters;
+		if (!_EditorModeResetPending) {
+			IDirect3DSwapChain9 *chain = nullptr;
+			if (FAILED(D3DDevice->GetSwapChain(0, &chain))) return EditorRenderModeResult::DeviceUnavailable;
+			const HRESULT parametersResult = chain->GetPresentParameters(&previous);
+			chain->Release();
+			if (FAILED(parametersResult)) return EditorRenderModeResult::DeviceUnavailable;
+			_PresentParameters = previous; // Also retain this snapshot if both resets fail.
+		}
+		const UINT adapter = CurrentCaps->Get_DX8_Caps().AdapterOrdinal;
+		const int previousBits = BitDepth;
+		auto proposed = previous;
+		proposed.BackBufferWidth = width;
+		proposed.BackBufferHeight = height;
+		proposed.BackBufferCount = windowed ? 1 : 2;
+		proposed.Windowed = windowed;
+		proposed.SwapEffect = windowed ? D3DSWAPEFFECT_DISCARD : D3DSWAPEFFECT_FLIP;
+		proposed.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
+		proposed.BackBufferFormat = DesktopMode.Format;
+		proposed.AutoDepthStencilFormat = D3DFMT_UNKNOWN;
+		int actualBits = bits;
+		if (windowed) {
+			actualBits = Desktop_Bit_Depth(DesktopMode.Format);
+			Find_Z_Mode(proposed.BackBufferFormat, proposed.BackBufferFormat, &proposed.AutoDepthStencilFormat, adapter);
+		} else {
+			// Preserve Set_Render_Device's format selection, including its desktop
+			// format fallback when the requested 16-bit display mode is not found.
+			Find_Color_And_Z_Mode(width, height, bits, &proposed.BackBufferFormat, &proposed.AutoDepthStencilFormat, adapter);
+		}
+		if (proposed.AutoDepthStencilFormat == D3DFMT_UNKNOWN)
+			proposed.AutoDepthStencilFormat = actualBits == 32 ? D3DFMT_D32 : D3DFMT_D16;
+
+		if (!_EditorModeResetPending) {
+			Set_Render_Target(static_cast<IDirect3DSurface9 *>(nullptr));
+			// The stage cache owns a COM reference, including for default-pool textures.
+			for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) Set_DX8_Texture(stage, nullptr);
+			WW3D::_Invalidate_Textures();
+			Set_Vertex_Buffer(nullptr);
+			Set_Index_Buffer(nullptr, 0);
+			DynamicVBAccessClass::_Deinit();
+			DynamicIBAccessClass::_Deinit();
+			DX8TextureManagerClass::Release_Textures();
+			_EditorModeResetPending = true;
+		}
+
+		// Reset overwrites parts of its input. Keep the parameters used by later
+		// resize/device-loss recovery intact (IDirect3DDevice9::Reset contract).
+		auto resetParameters = proposed;
+		bool applied = SUCCEEDED(D3DDevice->Reset(&resetParameters));
+		if (!applied) {
+			resetParameters = previous;
+			if (FAILED(D3DDevice->Reset(&resetParameters))) {
+				IsDeviceLost = true;
+				return EditorRenderModeResult::DeviceUnavailable;
+			}
+			proposed = previous;
+			actualBits = previousBits;
+		}
+		_PresentParameters = proposed;
+		ResolutionWidth = proposed.BackBufferWidth;
+		ResolutionHeight = proposed.BackBufferHeight;
+		BitDepth = actualBits;
+		IsWindowed = proposed.Windowed != FALSE;
+		IsDeviceLost = false;
+		FrameCount = 0;
+		DX8TextureManagerClass::Recreate_Textures();
+		_EditorModeResetPending = false;
+		Compute_Caps(D3DFormat_To_WW3DFormat(proposed.BackBufferFormat));
+		Invalidate_Cached_Render_States();
+		render_state_changed = 0xffffffff;
+		Set_Default_Global_Render_States();
+		Render2DClass::Set_Screen_Resolution(RectClass(0, 0, float(ResolutionWidth), float(ResolutionHeight)));
+		return applied ? EditorRenderModeResult::Applied : EditorRenderModeResult::Rejected;
+	}
+};
+
+EditorRenderModeResult Set_Editor_Render_Mode(int width, int height, int bits, bool windowed)
+{
+	return EditorRenderModeAccess::Apply(width, height, bits, windowed);
+}
+
+EditorRenderModeResult Set_Editor_Render_Device(int device)
+{
+	return EditorRenderModeAccess::ChangeDevice(device);
+}
+#endif
 
 void DX8Wrapper::Release_Device(void)
 {
@@ -1216,7 +1416,7 @@ bool DX8Wrapper::Registry_Load_Render_Device( const char *sub_key, char *device,
 }
 
 
-bool DX8Wrapper::Find_Color_And_Z_Mode(int resx,int resy,int /*bitdepth*/,D3DFORMAT * set_colorbuffer,D3DFORMAT * set_zmode)
+bool DX8Wrapper::Find_Color_And_Z_Mode(int resx,int resy,int bitdepth,D3DFORMAT * set_colorbuffer,D3DFORMAT * set_zmode, UINT adapter)
 {
 	static D3DFORMAT _formats16[] =
 	{
@@ -1238,7 +1438,7 @@ bool DX8Wrapper::Find_Color_And_Z_Mode(int resx,int resy,int /*bitdepth*/,D3DFOR
 	D3DFORMAT * format_table = nullptr;
 	int format_count = 0;
 
-	if (BitDepth == 16) {
+	if (bitdepth == 16) {
 		format_table = _formats16;
 		format_count = sizeof(_formats16) / sizeof(D3DFORMAT);
 	} else {
@@ -1254,7 +1454,7 @@ bool DX8Wrapper::Find_Color_And_Z_Mode(int resx,int resy,int /*bitdepth*/,D3DFOR
 	int format_index;
 
 	for (format_index=0; format_index < format_count; format_index++) {
-		found |= Find_Color_Mode(format_table[format_index],resx,resy,&mode);
+		found |= Find_Color_Mode(format_table[format_index],resx,resy,&mode, adapter);
 		if (found) break;
 	}
 
@@ -1267,13 +1467,13 @@ bool DX8Wrapper::Find_Color_And_Z_Mode(int resx,int resy,int /*bitdepth*/,D3DFOR
 	/*
 	** We found a backbuffer format, now find a zbuffer format
 	*/
-	return Find_Z_Mode(*set_colorbuffer,*set_colorbuffer, set_zmode);
+	return Find_Z_Mode(*set_colorbuffer,*set_colorbuffer, set_zmode, adapter);
 };
 
 
 // find the resolution mode with at least resx,resy with the highest supported
 // refresh rate
-bool DX8Wrapper::Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT *mode)
+bool DX8Wrapper::Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT *mode, UINT adapter)
 {
 	UINT i,j,modemax;
 	UINT rx,ry;
@@ -1285,13 +1485,13 @@ bool DX8Wrapper::Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT
 
 	bool found=false;
 
-	modemax=D3DInterface->GetAdapterModeCount(D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8);
+	modemax=D3DInterface->GetAdapterModeCount(adapter, D3DFMT_X8R8G8B8);
 
 	i=0;
 
 	while (i<modemax && !found)
 	{
-		D3DInterface->EnumAdapterModes(D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8, i, &dmode);
+		D3DInterface->EnumAdapterModes(adapter, D3DFMT_X8R8G8B8, i, &dmode);
 		if (dmode.Width==rx && dmode.Height==ry && dmode.Format==colorbuffer) {
 			WWDEBUG_SAY(("Found valid color mode.  Width = %d Height = %d Format = %d\r\n",dmode.Width,dmode.Height,dmode.Format));
 			found=true;
@@ -1313,7 +1513,7 @@ bool DX8Wrapper::Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT
 	j=i;
 	while (j<modemax && stillok)
 	{
-		D3DInterface->EnumAdapterModes(D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8, j, &dmode);
+		D3DInterface->EnumAdapterModes(adapter, D3DFMT_X8R8G8B8, j, &dmode);
 		if (dmode.Width==rx && dmode.Height==ry && dmode.Format==colorbuffer)
 			stillok=true; else stillok=false;
 		j++;
@@ -1327,44 +1527,44 @@ bool DX8Wrapper::Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT
 
 // Helper function to find a Z buffer mode for the colorbuffer
 // Will look for greatest Z precision
-bool DX8Wrapper::Find_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT *zmode)
+bool DX8Wrapper::Find_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT *zmode, UINT adapter)
 {
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D32))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D32, adapter))
 	{
 		*zmode=D3DFMT_D32;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D32\r\n"));
 		return true;
 	}
 
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24S8))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24S8, adapter))
 	{
 		*zmode=D3DFMT_D24S8;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D24S8\r\n"));
 		return true;
 	}
 
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24X8))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24X8, adapter))
 	{
 		*zmode=D3DFMT_D24X8;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D24X8\r\n"));
 		return true;
 	}
 
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24X4S4))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D24X4S4, adapter))
 	{
 		*zmode=D3DFMT_D24X4S4;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D24X4S4\r\n"));
 		return true;
 	}
 
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D16))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D16, adapter))
 	{
 		*zmode=D3DFMT_D16;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D16\r\n"));
 		return true;
 	}
 
-	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D15S1))
+	if (Test_Z_Mode(colorbuffer,backbuffer,D3DFMT_D15S1, adapter))
 	{
 		*zmode=D3DFMT_D15S1;
 		WWDEBUG_SAY(("Found zbuffer mode D3DFMT_D15S1\r\n"));
@@ -1376,10 +1576,10 @@ bool DX8Wrapper::Find_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORM
 	return false;
 }
 
-bool DX8Wrapper::Test_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT zmode)
+bool DX8Wrapper::Test_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT zmode, UINT adapter)
 {
 	// See if we have this mode first
-	if (FAILED(D3DInterface->CheckDeviceFormat(D3DADAPTER_DEFAULT,WW3D_DEVTYPE,
+	if (FAILED(D3DInterface->CheckDeviceFormat(adapter,WW3D_DEVTYPE,
 		colorbuffer,D3DUSAGE_DEPTHSTENCIL,D3DRTYPE_SURFACE,zmode)))
 	{
 		WWDEBUG_SAY(("CheckDeviceFormat failed.  Colorbuffer format = %d  Zbufferformat = %d\r\n",colorbuffer,zmode));
@@ -1387,7 +1587,7 @@ bool DX8Wrapper::Test_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORM
 	}
 
 	// Then see if it matches the color buffer
-	if(FAILED(D3DInterface->CheckDepthStencilMatch(D3DADAPTER_DEFAULT, WW3D_DEVTYPE,
+	if(FAILED(D3DInterface->CheckDepthStencilMatch(adapter, WW3D_DEVTYPE,
 		colorbuffer,backbuffer,zmode)))
 	{
 		WWDEBUG_SAY(("CheckDepthStencilMatch failed.  Colorbuffer format = %d  Backbuffer format = %d Zbufferformat = %d\r\n",colorbuffer,backbuffer,zmode));
