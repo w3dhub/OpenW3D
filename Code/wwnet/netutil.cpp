@@ -27,6 +27,7 @@
 #include "netutil.h" // I WANNA BE FIRST!
 
 #include <stdio.h>
+#include <algorithm>
 #include <cstring>
 
 #include "miscutil.h"

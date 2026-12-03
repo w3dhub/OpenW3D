@@ -74,17 +74,16 @@
 #include "GameSpyBanList.h"
 #include <gamespy/pt/pt.h>
 #include <gamespy/gcdkey/gcdkeys.h>
+// GameSpy defines snprintf on Windows. Clear it before <cstdio> imports the name.
+#ifdef snprintf
+#undef snprintf
+#endif
+
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <memory>
 #include <thread>
-
-#ifdef _WIN32
-#ifdef snprintf
-#undef snprintf
-#endif
-#endif
 
 CGameSpyQnR GameSpyQnR;
 
