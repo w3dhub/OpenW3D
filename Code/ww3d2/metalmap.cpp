@@ -54,6 +54,7 @@
 #include <hashtemplate.h>
 #include <wwstring.h>
 #include <wwmath.h>
+#include <algorithm>
 
 /*
 ** Class static members:
