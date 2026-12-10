@@ -36,6 +36,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "texture.h"
+#include "editorresources.h"
 
 #include <d3d9.h>
 #include <stdio.h>
@@ -202,6 +203,9 @@ TextureClass::TextureClass(unsigned width, unsigned height, WW3DFormat format, M
 		this);
 		DX8TextureManagerClass::Add(track);
 	}
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&D3DTexture, &Dirty);
+#endif
 	LastAccessed=WW3D::Get_Sync_Time();
 }
 
@@ -302,6 +306,9 @@ TextureClass::TextureClass(
 		thumb_man=thumb_man->Succ();
 	}
 
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&D3DTexture, &Dirty);
+#endif
 	LastAccessed=WW3D::Get_Sync_Time();
 
 	// If the thumbnails are not enabled, init the texture at this point to avoid stalling when the
@@ -358,6 +365,9 @@ TextureClass::TextureClass(SurfaceClass *surface, MipCountType mip_level_count)
 	}
 
 	D3DTexture = DX8Wrapper::_Create_DX8_Texture(surface->Peek_D3D_Surface(), mip_level_count);
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&D3DTexture, &Dirty);
+#endif
 	LastAccessed=WW3D::Get_Sync_Time();
 }
 
@@ -389,11 +399,8 @@ TextureClass::TextureClass(IDirect3DTexture9* d3d_texture)
 	LastInactivationSyncTime(0)
 {
 	D3DTexture->AddRef();
-	IDirect3DSurface9* surface;
-	DX8_ErrorCode(D3DTexture->GetSurfaceLevel(0,&surface));
-	D3DSURFACE_DESC d3d_desc;
-	memset(&d3d_desc, 0, sizeof(D3DSURFACE_DESC));
-	DX8_ErrorCode(surface->GetDesc(&d3d_desc));
+	D3DSURFACE_DESC d3d_desc{};
+	DX8_ErrorCode(D3DTexture->GetLevelDesc(0, &d3d_desc));
 	Width=d3d_desc.Width;
 	Height=d3d_desc.Height;
 	TextureFormat=D3DFormat_To_WW3DFormat(d3d_desc.Format);
@@ -409,6 +416,9 @@ TextureClass::TextureClass(IDirect3DTexture9* d3d_texture)
 		break;
 	}
 
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&D3DTexture, &Dirty);
+#endif
 	LastAccessed=WW3D::Get_Sync_Time();
 }
 
@@ -416,6 +426,9 @@ TextureClass::TextureClass(IDirect3DTexture9* d3d_texture)
 
 TextureClass::~TextureClass(void)
 {
+#ifdef PARAM_EDITING_ON
+	Unregister_Editor_Resource(&D3DTexture);
+#endif
 	delete TextureLoadTask;
 	TextureLoadTask=nullptr;
 	delete ThumbnailLoadTask;

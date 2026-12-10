@@ -253,5 +253,5 @@ if (W3D_TOOLS)
 
     target_compile_definitions(ww3d2e PRIVATE PARAM_EDITING_ON)
 
-    target_sources(ww3d2e PRIVATE ${WW3D2_SRC})
+    target_sources(ww3d2e PRIVATE ${WW3D2_SRC} editorresources.cpp)
 endif()

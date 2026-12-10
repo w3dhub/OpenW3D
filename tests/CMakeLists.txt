@@ -24,6 +24,22 @@ if(WIN32)
     w3d_add_test(ww3d2_framegrab_tests
         SOURCES ww3d2/FrameGrabTests.cpp "${code_dir}/ww3d2/framgrab.cpp"
         LIBRARIES wwcommon vfw32 winmm)
+
+    if(TARGET ww3d2e)
+        w3d_add_test(ww3d2_editor_render_device_tests
+            SOURCES ww3d2/EditorRenderDeviceTests.cpp
+            LIBRARIES wwcommon wwdebuge wwlib wwmath wwsaveloade ww3d2e wwaudioe d3d9
+            ARGS --uninitialized)
+        target_compile_definitions(ww3d2_editor_render_device_tests PRIVATE PARAM_EDITING_ON)
+        add_test(NAME ww3d2_editor_render_device_live
+            COMMAND ww3d2_editor_render_device_tests --live)
+        # Renderer initialization scans the working directory for thumbnail archives.
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/editor-device/Data")
+        set_tests_properties(ww3d2_editor_render_device_live PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/editor-device"
+            SKIP_RETURN_CODE 77
+            TIMEOUT 60)
+    endif()
 endif()
 
 # Keep this target independent of wwlib so Linux can exercise the message pump
