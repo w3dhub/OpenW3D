@@ -33,7 +33,7 @@
 *
 ******************************************************************************/
 
-#include <wwlib/always.h>
+#include <wwlib/macroutils.h>
 #include "WOLDownload.h"
 #include "WOLProduct.h"
 #include "WOLErrorUtil.h"

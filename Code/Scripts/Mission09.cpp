@@ -42,6 +42,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "wwlib/wwstring.h"
+#include "wwlib/macroutils.h"
 
 
 DECLARE_SCRIPT(M09_Objective_Controller, "") // Object Controller id: 2000071
