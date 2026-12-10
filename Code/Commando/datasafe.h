@@ -125,27 +125,18 @@
 /*
 ** Includes.
 */
-#ifndef 	_ALWAYS_H
 #include "always.h"
 #include <assert.h>
-#include <malloc.h>
+#include "alloca_compat.h"
 #include <memory.h>
 #ifdef _WINDOWS
 #include <windows.h>
 #endif
-#endif	//_ALWAYS_H
 
-#ifndef 	_TIMEMGR_H
 #include	"timemgr.h"
-#endif	//_TIMEMGR_H
 
-#ifndef	_WWDEBUG_H
 #include "wwdebug.h"
-#endif	//_WWDEBUG_H
 
-//#ifndef	MMSYS_H
-//#include "mmsys.h"
-//#endif	//MMSYS_H
 #include "systimer.h"
 #include "thread.h"
 

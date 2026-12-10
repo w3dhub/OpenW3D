@@ -83,19 +83,17 @@
  *   INIClass::Enumerate_Entries -- Count how many entries begin with a certain prefix followed by a range *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include	"always.h"
 #include	"b64pipe.h"
 #include	"b64straw.h"
 #include	"cstraw.h"
 #include	"ini.h"
 #include	"readline.h"
 #include	"trim.h"
-#include	"win.h"
 #include	"xpipe.h"
 #include	"xstraw.h"
 #include <limits>
 #include	<stdio.h>
-#include <malloc.h>
+#include "alloca_compat.h"
 #ifdef _UNIX
 #include <ctype.h>
 #endif

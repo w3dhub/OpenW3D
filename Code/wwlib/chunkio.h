@@ -41,21 +41,10 @@
 #ifndef CHUNKIO_H
 #define CHUNKIO_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
-#ifndef BITTYPE_H
+#include "alloca_compat.h"
 #include "bittype.h"
-#endif
-
-#ifndef WWFILE_H
 #include "wwfile.h"
-#endif
-
-#ifndef IOSTRUCT_H
 #include "iostruct.h"
-#endif
 
 #include <cassert>
 #include <cstddef>

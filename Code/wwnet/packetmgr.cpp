@@ -50,6 +50,7 @@
 #include "connect.h"
 #include <algorithm>
 #include "socket_wrapper.h"
+#include "alloca_compat.h"
 #include <algorithm>
 
 #ifndef _MSC_VER
