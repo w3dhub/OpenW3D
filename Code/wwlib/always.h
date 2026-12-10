@@ -84,14 +84,4 @@ void operator delete(void *p, size_t size) noexcept;
 #define size_of(typ,id) sizeof(((typ*)0)->id)
 #endif
 
-
-#if !defined(_WIN32)
-#include <alloca.h>
-
-#ifndef _alloca
-#define _alloca(size) alloca(size)
-#endif
-
-#endif // !_WIN32
-
 #endif
