@@ -72,16 +72,5 @@ void operator delete(void *p, size_t size) noexcept;
 #endif	//STEVES_NEW_CATCHER
 #endif	//_DEBUG
 
-/**********************************************************************
-**	This macro serves as a general way to determine the number of elements
-**	within an array.
-*/
-#ifndef ARRAY_SIZE
-#define	ARRAY_SIZE(x)		int(sizeof(x)/sizeof(x[0]))
-#endif
-
-#ifndef size_of
-#define size_of(typ,id) sizeof(((typ*)0)->id)
-#endif
 
 #endif
