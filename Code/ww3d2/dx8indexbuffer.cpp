@@ -297,7 +297,9 @@ DX8IndexBufferClass::DX8IndexBufferClass(unsigned short index_count_,UsageType u
 		((usage&USAGE_NPATCHES) ? D3DUSAGE_NPATCHES : 0)|
 		((usage&USAGE_SOFTWAREPROCESSING) ? D3DUSAGE_SOFTWAREPROCESSING : 0);
 #ifdef PARAM_EDITING_ON
-	if (!(usage & USAGE_DYNAMIC)) usage_flags &= ~D3DUSAGE_WRITEONLY;
+	if (!(usage & USAGE_DYNAMIC)) {
+		usage_flags &= ~D3DUSAGE_WRITEONLY;
+	}
 #endif
 	if (!DX8Wrapper::Get_Current_Caps()->Support_TnL()) {
 		usage_flags|=D3DUSAGE_SOFTWAREPROCESSING;

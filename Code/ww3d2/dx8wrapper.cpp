@@ -572,11 +572,17 @@ class EditorRenderModeAccess : private DX8Wrapper
 public:
 	static EditorRenderModeResult ChangeDevice(int device)
 	{
-		if (!IsInitted || !D3DDevice || _EditorModeResetPending) return EditorRenderModeResult::DeviceUnavailable;
-		DX8_THREAD_ASSERT();
-		if (FAILED(D3DDevice->TestCooperativeLevel()))
+		if (!IsInitted || !D3DDevice || _EditorModeResetPending) {
 			return EditorRenderModeResult::DeviceUnavailable;
-		if (!IsWindowed || device < 0 || device >= _RenderDeviceNameTable.Count()) return EditorRenderModeResult::Rejected;
+		}
+		DX8_THREAD_ASSERT();
+		if (FAILED(D3DDevice->TestCooperativeLevel())) {
+			return EditorRenderModeResult::DeviceUnavailable;
+		}
+		if (!IsWindowed || device < 0 || device >= _RenderDeviceNameTable.Count()) {
+			return EditorRenderModeResult::Rejected;
+		}
+
 		const auto &description = _RenderDeviceDescriptionTable[device];
 		const auto &caps = description.Get_Caps();
 		const auto &identifier = description.Get_Adapter_Identifier();
@@ -584,7 +590,10 @@ public:
 		D3DDISPLAYMODE desktop{};
 		D3DDEVICE_CREATION_PARAMETERS creation{};
 		if (FAILED(D3DInterface->GetAdapterDisplayMode(adapter, &desktop)) ||
-			FAILED(D3DDevice->GetCreationParameters(&creation))) return EditorRenderModeResult::Rejected;
+		    FAILED(D3DDevice->GetCreationParameters(&creation))) {
+			return EditorRenderModeResult::Rejected;
+		}
+
 		D3DPRESENT_PARAMETERS proposed{};
 		proposed.BackBufferWidth = ResolutionWidth;
 		proposed.BackBufferHeight = ResolutionHeight;
@@ -595,16 +604,27 @@ public:
 		proposed.hDeviceWindow = _Hwnd;
 		proposed.Windowed = TRUE;
 		proposed.EnableAutoDepthStencil = TRUE;
-		if (!Find_Z_Mode(desktop.Format, desktop.Format, &proposed.AutoDepthStencilFormat, adapter))
+		if (!Find_Z_Mode(desktop.Format, desktop.Format, &proposed.AutoDepthStencilFormat, adapter)) {
 			return EditorRenderModeResult::Rejected;
+		}
+
 		DX8Caps candidateCaps(D3DInterface, caps, D3DFormat_To_WW3DFormat(desktop.Format), identifier);
-		if (candidateCaps.Get_Vendor() == DX8Caps::VENDOR_ATI) proposed.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
-		DWORD flags = creation.BehaviorFlags & ~(D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING | D3DCREATE_SOFTWARE_VERTEXPROCESSING);
-		flags |= (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DCREATE_MIXED_VERTEXPROCESSING : D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+		if (candidateCaps.Get_Vendor() == DX8Caps::VENDOR_ATI) {
+			proposed.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+		}
+
+		DWORD flags =
+		    creation.BehaviorFlags & ~(D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MIXED_VERTEXPROCESSING |
+		                               D3DCREATE_SOFTWARE_VERTEXPROCESSING);
+		flags |= (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) ? D3DCREATE_MIXED_VERTEXPROCESSING
+		                                                         : D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+
 		IDirect3DDevice9 *replacement = nullptr;
 		auto parameters = proposed; // CreateDevice may modify its input.
-		if (FAILED(D3DInterface->CreateDevice(adapter, WW3D_DEVTYPE, _Hwnd, flags, &parameters, &replacement)))
-			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable : EditorRenderModeResult::Rejected;
+		if (FAILED(D3DInterface->CreateDevice(adapter, WW3D_DEVTYPE, _Hwnd, flags, &parameters, &replacement))) {
+			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable
+			                                                 : EditorRenderModeResult::Rejected;
+		}
 
 		// Flush loading before walking resource owners. Rebuild disposable mesh and
 		// dynamic-buffer caches; retain terrain buffers and procedural/font textures.
@@ -615,15 +635,20 @@ public:
 		DynamicIBAccessClass::_Deinit();
 		TheDX8MeshRenderer.Invalidate();
 		TheDX8MeshRenderer.Clear_Pending_Delete_Lists();
+
 		if (!Migrate_Editor_Resources(replacement)) {
 			replacement->Release();
-			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable : EditorRenderModeResult::Rejected;
+			return FAILED(D3DDevice->TestCooperativeLevel()) ? EditorRenderModeResult::DeviceUnavailable
+			                                                 : EditorRenderModeResult::Rejected;
 		}
 
 		Set_Render_Target(static_cast<IDirect3DSurface9 *>(nullptr));
 		D3DDevice->SetStreamSource(0, nullptr, 0, 0);
 		D3DDevice->SetIndices(nullptr);
-		for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) Set_DX8_Texture(stage, nullptr);
+		for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) {
+			Set_DX8_Texture(stage, nullptr);
+		}
+
 		D3DDevice->Release();
 		D3DDevice = replacement;
 		CurRenderDevice = device;
@@ -633,11 +658,17 @@ public:
 		BitDepth = Desktop_Bit_Depth(desktop.Format);
 		IsDeviceLost = false;
 		FrameCount = 0;
+
 		Compute_Caps(D3DFormat_To_WW3DFormat(desktop.Format));
 		TextureClass::_Init_Filters((TextureClass::TextureFilterMode)WW3D::Get_Texture_Filter());
+
 		// Preserve non-default global settings (fog ranges, ambient light, etc.).
-		for (unsigned state = 0; state < 256; ++state)
-			if (RenderStates[state] != 0x12345678) D3DDevice->SetRenderState(static_cast<D3DRENDERSTATETYPE>(state), RenderStates[state]);
+		for (unsigned state = 0; state < 256; ++state) {
+			if (RenderStates[state] != 0x12345678) {
+				D3DDevice->SetRenderState(static_cast<D3DRENDERSTATETYPE>(state), RenderStates[state]);
+			}
+		}
+
 		Invalidate_Cached_Render_States();
 		render_state_changed = 0xffffffff;
 		Set_Default_Global_Render_States();
@@ -646,22 +677,31 @@ public:
 
 	static EditorRenderModeResult Apply(int width, int height, int bits, bool windowed)
 	{
-		if (!IsInitted || !D3DDevice) return EditorRenderModeResult::DeviceUnavailable;
+		if (!IsInitted || !D3DDevice) {
+			return EditorRenderModeResult::DeviceUnavailable;
+		}
 		DX8_THREAD_ASSERT();
 		if (width <= 0 || height <= 0 || (bits != 16 && bits != 24 && bits != 32)) {
-			if (_EditorModeResetPending || FAILED(D3DDevice->TestCooperativeLevel())) return EditorRenderModeResult::DeviceUnavailable;
+			if (_EditorModeResetPending || FAILED(D3DDevice->TestCooperativeLevel())) {
+				return EditorRenderModeResult::DeviceUnavailable;
+			}
 			return EditorRenderModeResult::Rejected;
 		}
 
 		auto previous = _PresentParameters;
 		if (!_EditorModeResetPending) {
 			IDirect3DSwapChain9 *chain = nullptr;
-			if (FAILED(D3DDevice->GetSwapChain(0, &chain))) return EditorRenderModeResult::DeviceUnavailable;
+			if (FAILED(D3DDevice->GetSwapChain(0, &chain))) {
+				return EditorRenderModeResult::DeviceUnavailable;
+			}
 			const HRESULT parametersResult = chain->GetPresentParameters(&previous);
 			chain->Release();
-			if (FAILED(parametersResult)) return EditorRenderModeResult::DeviceUnavailable;
+			if (FAILED(parametersResult)) {
+				return EditorRenderModeResult::DeviceUnavailable;
+			}
 			_PresentParameters = previous; // Also retain this snapshot if both resets fail.
 		}
+
 		const UINT adapter = CurrentCaps->Get_DX8_Caps().AdapterOrdinal;
 		const int previousBits = BitDepth;
 		auto proposed = previous;
@@ -673,22 +713,29 @@ public:
 		proposed.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
 		proposed.BackBufferFormat = DesktopMode.Format;
 		proposed.AutoDepthStencilFormat = D3DFMT_UNKNOWN;
+
 		int actualBits = bits;
 		if (windowed) {
 			actualBits = Desktop_Bit_Depth(DesktopMode.Format);
-			Find_Z_Mode(proposed.BackBufferFormat, proposed.BackBufferFormat, &proposed.AutoDepthStencilFormat, adapter);
+			Find_Z_Mode(proposed.BackBufferFormat, proposed.BackBufferFormat, &proposed.AutoDepthStencilFormat,
+			            adapter);
 		} else {
 			// Preserve Set_Render_Device's format selection, including its desktop
 			// format fallback when the requested 16-bit display mode is not found.
-			Find_Color_And_Z_Mode(width, height, bits, &proposed.BackBufferFormat, &proposed.AutoDepthStencilFormat, adapter);
+			Find_Color_And_Z_Mode(width, height, bits, &proposed.BackBufferFormat,
+			                      &proposed.AutoDepthStencilFormat, adapter);
 		}
-		if (proposed.AutoDepthStencilFormat == D3DFMT_UNKNOWN)
+		if (proposed.AutoDepthStencilFormat == D3DFMT_UNKNOWN) {
 			proposed.AutoDepthStencilFormat = actualBits == 32 ? D3DFMT_D32 : D3DFMT_D16;
+		}
 
 		if (!_EditorModeResetPending) {
 			Set_Render_Target(static_cast<IDirect3DSurface9 *>(nullptr));
 			// The stage cache owns a COM reference, including for default-pool textures.
-			for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) Set_DX8_Texture(stage, nullptr);
+			for (unsigned stage = 0; stage < MAX_TEXTURE_STAGES; ++stage) {
+				Set_DX8_Texture(stage, nullptr);
+			}
+
 			WW3D::_Invalidate_Textures();
 			Set_Vertex_Buffer(nullptr);
 			Set_Index_Buffer(nullptr, 0);
@@ -711,6 +758,7 @@ public:
 			proposed = previous;
 			actualBits = previousBits;
 		}
+
 		_PresentParameters = proposed;
 		ResolutionWidth = proposed.BackBufferWidth;
 		ResolutionHeight = proposed.BackBufferHeight;
@@ -718,6 +766,7 @@ public:
 		IsWindowed = proposed.Windowed != FALSE;
 		IsDeviceLost = false;
 		FrameCount = 0;
+
 		DX8TextureManagerClass::Recreate_Textures();
 		_EditorModeResetPending = false;
 		Compute_Caps(D3DFormat_To_WW3DFormat(proposed.BackBufferFormat));
