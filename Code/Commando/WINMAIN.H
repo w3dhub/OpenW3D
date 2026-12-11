@@ -38,7 +38,6 @@
 #define WINMAIN_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 // This is the main entry point of the game, located in another library

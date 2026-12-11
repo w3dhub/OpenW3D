@@ -41,7 +41,6 @@
 #ifndef	__SOLDIERFACTORYGAMEOBJ_H
 #define	__SOLDIERFACTORYGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

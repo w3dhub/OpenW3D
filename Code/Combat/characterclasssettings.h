@@ -37,7 +37,6 @@
 #ifndef	__CHARACTER_CLASS_SETTINGS_H
 #define	__CHARACTER_CLASS_SETTINGS_H
 
-#include "always.h"
 #include "definition.h"
 
 

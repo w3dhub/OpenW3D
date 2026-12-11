@@ -43,7 +43,6 @@
 #ifndef HUMANRECOIL_H
 #define HUMANRECOIL_H
 
-#include "always.h"
 
 class RenderObjClass;
 class Matrix3D;

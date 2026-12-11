@@ -43,7 +43,6 @@
 #define RINFO_H
 
 
-#include "always.h"
 #include "bittype.h"
 #include "ww3d.h"
 #include "wwdebug.h"

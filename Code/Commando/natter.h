@@ -46,7 +46,6 @@
 #ifndef NATTER_H
 #define NATTER_H
 
-#include "always.h"
 #include	"nataddr.h"
 
 

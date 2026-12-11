@@ -32,7 +32,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 
 #include "WOLUser.h"
 #include "WOLChannel.h"

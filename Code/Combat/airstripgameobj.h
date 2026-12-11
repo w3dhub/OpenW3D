@@ -39,7 +39,6 @@
 #ifndef	__AIRSTRIPGAMEOBJ_H
 #define	__AIRSTRIPGAMEOBJ_H
 
-#include "always.h"
 #include "vehiclefactorygameobj.h"
 
 

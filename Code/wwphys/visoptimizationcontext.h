@@ -39,7 +39,6 @@
 #ifndef VISOPTIMIZATIONCONTEXT_H
 #define VISOPTIMIZATIONCONTEXT_H
 
-#include "always.h"
 #include "vector.h"
 
 

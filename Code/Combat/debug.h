@@ -37,9 +37,6 @@
 #ifndef	DEBUG_H
 #define	DEBUG_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	WWDEBUG_H
 	#include "wwdebug.h"

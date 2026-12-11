@@ -36,7 +36,6 @@
 
 #include "packetmgr.h"
 
-#include <always.h>
 #include <memory.h>
 //#include <winsock2.h>
 #include "systimer.h"

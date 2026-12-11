@@ -37,9 +37,6 @@
 #ifndef	SCORESCREEN_H
 #define	SCORESCREEN_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEMODE_H
 	#include "gamemode.h"

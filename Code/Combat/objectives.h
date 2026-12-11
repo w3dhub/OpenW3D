@@ -37,9 +37,6 @@
 #ifndef	OBJECTIVES_H
 #define	OBJECTIVES_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	VECTOR3_H
 	#include "vector3.h"

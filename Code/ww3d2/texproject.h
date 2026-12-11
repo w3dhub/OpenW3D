@@ -43,7 +43,6 @@
 #ifndef TEXPROJECT_H
 #define TEXPROJECT_H
 
-#include "always.h"
 #include "matrix3d.h"
 #include "matrix4.h"
 #include "obbox.h"

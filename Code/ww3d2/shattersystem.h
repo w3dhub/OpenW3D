@@ -43,7 +43,6 @@
 #ifndef SHATTERSYSTEM_H
 #define SHATTERSYSTEM_H
 
-#include "always.h"
 
 
 class MeshClass;

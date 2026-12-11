@@ -38,7 +38,6 @@
  *   WWMemoryLogClass::Release_Memory -- frees memory                                          *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include "always.h"
 #include "wwmemlog.h"
 #include <limits>
 #include "wwdebug.h"

@@ -44,7 +44,6 @@
 #ifndef BPT_H
 #define BPT_H
 
-#include "always.h"
 #include "lineseg.h"
 #include "aabox.h"
 #include "obbox.h"

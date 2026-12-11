@@ -52,7 +52,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include	"always.h"
 #include	"rawfile.h"
 #include	<stddef.h>
 #include	<stdio.h>

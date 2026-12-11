@@ -44,7 +44,6 @@
 #ifndef NAT_H
 #define NAT_H
 
-#include	"always.h"
 #include	"win.h"
 
 #ifdef WWASSERT

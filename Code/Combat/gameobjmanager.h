@@ -37,9 +37,6 @@
 #ifndef	GAMEOBJMANAGER_H
 #define	GAMEOBJMANAGER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef SLIST_H
 	#include "slist.h"

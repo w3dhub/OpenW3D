@@ -41,7 +41,6 @@
 #ifndef _SUBTITLE_H_
 #define _SUBTITLE_H_
 
-#include "always.h"
 #include "wwdebug.h"
 #include "unichar.h"
 

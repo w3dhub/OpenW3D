@@ -37,9 +37,6 @@
 #ifndef	C4_H
 #define	C4_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SIMPLEGAMEOBJ_H
 	#include "simplegameobj.h"

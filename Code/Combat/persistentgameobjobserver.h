@@ -37,9 +37,6 @@
 #ifndef	PERSISTENTGAMEOBJOBSERVER_H
 #define	PERSISTENTGAMEOBJOBSERVER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEOBJOBSERVER_H
 	#include "gameobjobserver.h"

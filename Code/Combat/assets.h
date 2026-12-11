@@ -37,9 +37,6 @@
 #ifndef	ASSETS_H
 #define	ASSETS_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef ASSETMGR_H
 	#include "assetmgr.h"

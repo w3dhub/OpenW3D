@@ -34,7 +34,6 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include "always.h"
 #include "renegadedialog.h"
 #include "dlgmpslaveservers.h"
 #include "menudialog.h"

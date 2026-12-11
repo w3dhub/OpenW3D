@@ -42,7 +42,6 @@
 #ifndef WWMATH_H
 #define WWMATH_H
 
-#include "always.h"
 #include <math.h>
 #include <assert.h>
 

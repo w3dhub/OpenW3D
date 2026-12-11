@@ -43,7 +43,6 @@
 #ifndef HCANIM_H
 #define HCANIM_H
 
-#include "always.h"
 #include "quat.h"
 #include "refcount.h"
 #include "w3d_file.h"

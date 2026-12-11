@@ -37,9 +37,6 @@
 #ifndef	HUD_H
 #define	HUD_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 /*
 **

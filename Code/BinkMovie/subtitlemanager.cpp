@@ -34,7 +34,6 @@
 *
 ****************************************************************************/
 
-#include "always.h"
 #include "subtitlemanager.h"
 #include "subtitleparser.h"
 #include "subtitle.h"

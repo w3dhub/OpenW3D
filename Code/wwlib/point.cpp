@@ -38,7 +38,6 @@
 #ifdef NEVER
 
 
-#include	"always.h"
 #include	"point.h"
 #include	"rect.h"
 

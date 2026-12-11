@@ -43,7 +43,6 @@
 #ifndef MATERIALEFFECT_H
 #define MATERIALEFFECT_H
 
-#include "always.h"
 #include "multilist.h"
 #include "refcount.h"
 

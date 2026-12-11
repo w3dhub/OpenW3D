@@ -43,7 +43,6 @@
 #ifndef EULER_H
 #define EULER_H
 
-#include "always.h"
 #include "matrix3d.h"
 #include "quat.h"
 

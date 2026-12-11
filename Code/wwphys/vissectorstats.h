@@ -43,7 +43,6 @@
 #ifndef VISSECTORSTATS_H
 #define VISSECTORSTATS_H
 
-#include "always.h"
 #include "vector3.h"
 
 class StaticPhysClass;

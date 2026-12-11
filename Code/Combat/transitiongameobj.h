@@ -37,9 +37,6 @@
 #ifndef	TRANSITIONGAMEOBJ_H
 #define	TRANSITIONGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef BASEGAMEOBJ_H
 	#include "basegameobj.h"

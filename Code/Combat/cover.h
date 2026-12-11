@@ -37,9 +37,6 @@
 #ifndef	COVER_H
 #define	COVER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	MATRIX3D_H
 	#include "matrix3d.h"

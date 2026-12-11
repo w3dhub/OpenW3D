@@ -37,7 +37,6 @@
 #ifndef SYSTIMER_H
 #define SYSTIMER_H
 
-#include "always.h"
 #ifdef _WIN32
 #include <windows.h>
 #include <mmsystem.h>

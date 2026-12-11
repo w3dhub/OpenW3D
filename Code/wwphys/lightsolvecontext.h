@@ -40,7 +40,6 @@
 #ifndef LIGHTSOLVECONTEXT_H
 #define LIGHTSOLVECONTEXT_H
 
-#include "always.h"
 #include "lightsolveprogress.h"
 
 class LightSolveObserverClass;

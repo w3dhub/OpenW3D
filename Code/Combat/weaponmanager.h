@@ -37,9 +37,6 @@
 #ifndef	WEAPONMANAGER_H
 #define	WEAPONMANAGER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	WWSTRING_H
 	#include "wwstring.h"

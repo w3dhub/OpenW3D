@@ -43,7 +43,6 @@
 #ifndef LIGHTENVIRONMENT_H
 #define LIGHTENVIRONMENT_H
 
-#include "always.h"
 #include "vector3.h"
 
 

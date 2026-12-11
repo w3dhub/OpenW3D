@@ -37,9 +37,6 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 /*
 **

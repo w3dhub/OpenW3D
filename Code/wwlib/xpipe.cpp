@@ -38,7 +38,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include	"always.h"
 #include	"xpipe.h"
 #include	<stddef.h>
 #include	<string.h>
