@@ -47,7 +47,6 @@
  * IPXAddressClass::As_String -- Get address in human readable form                            *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include	"always.h"
 #include	"assert.h"
 #include	"nataddr.h"
 

@@ -39,7 +39,6 @@
 #ifndef LIGHTSOLVE_H
 #define LIGHTSOLVE_H
 
-#include "always.h"
 #include "physlist.h"
 
 class PhysClass;

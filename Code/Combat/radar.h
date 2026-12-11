@@ -37,9 +37,6 @@
 #ifndef	RADAR_H
 #define	RADAR_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	VECTOR3_H
 	#include "vector3.h"

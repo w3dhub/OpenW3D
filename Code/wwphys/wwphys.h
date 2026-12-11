@@ -41,7 +41,6 @@
 #define WWPHYS
 
 
-#include "always.h"
 
 
 class WWPhys

@@ -41,7 +41,6 @@
 #ifndef PHYSSTATICSAVESYSTEM_H
 #define PHYSSTATICSAVESYSTEM_H
 
-#include "always.h"
 #include "saveloadsubsystem.h"
 
 

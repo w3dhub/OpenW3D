@@ -37,9 +37,6 @@
 #ifndef	COMBATCHUNKID_H
 #define	COMBATCHUNKID_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SAVELOADIDS_H
 	#include "saveloadids.h"

@@ -41,7 +41,6 @@
 #ifndef __WWSTRING_H
 #define __WWSTRING_H
 
-#include "always.h"
 #include "unichar.h"
 #include "mutex.h"
 #include "win.h"

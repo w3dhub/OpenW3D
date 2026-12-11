@@ -42,7 +42,6 @@
 #ifndef PIVOT_H
 #define PIVOT_H
 
-#include "always.h"
 #include "vector3.h"
 #include "matrix3d.h"
 #include "quat.h"

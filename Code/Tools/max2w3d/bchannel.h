@@ -39,7 +39,6 @@
 #define BCHANNEL_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 #ifndef BITTYPE_H

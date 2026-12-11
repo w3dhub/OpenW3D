@@ -39,7 +39,6 @@
 #ifndef VEHICLEDAZZLE_H
 #define VEHICLEDAZZLE_H
 
-#include "always.h"
 
 class RenderObjClass;
 class DazzleRenderObjClass;

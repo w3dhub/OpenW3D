@@ -36,7 +36,6 @@
 
 #include "packetmgr.h"
 
-#include <always.h>
 #include <memory.h>
 //#include <winsock2.h>
 #include "systimer.h"
@@ -50,6 +49,7 @@
 #include "connect.h"
 #include <algorithm>
 #include "socket_wrapper.h"
+#include "alloca_compat.h"
 #include <algorithm>
 
 #ifndef _MSC_VER

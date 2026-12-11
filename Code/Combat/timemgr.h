@@ -37,9 +37,6 @@
 #ifndef	TIMEMGR_H
 #define	TIMEMGR_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	PERSIST_H
 	#include "persist.h"

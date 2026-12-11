@@ -37,9 +37,6 @@
 #ifndef	DIRECTINPUT_H
 #define	DIRECTINPUT_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #include "vector3.h"
 #include "vector2.h"

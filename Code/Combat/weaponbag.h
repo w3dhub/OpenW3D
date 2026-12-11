@@ -37,9 +37,6 @@
 #ifndef	WEAPONBAG_H
 #define	WEAPONBAG_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	VECTOR_H
 	#include "vector.h"

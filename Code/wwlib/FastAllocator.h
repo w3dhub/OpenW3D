@@ -42,7 +42,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Include files
 //
-#include "always.h"
 #include "wwdebug.h"
 #include "mutex.h"
 #include <malloc.h>

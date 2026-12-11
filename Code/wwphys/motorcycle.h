@@ -43,7 +43,6 @@
 #define MOTORCYCLE_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 #ifndef WHEELVEHICLE_H

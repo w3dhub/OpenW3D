@@ -41,7 +41,6 @@
 
 #define UMBRASUPPORT		0
 
-#include "always.h"
 #include "physlist.h"
 
 #if (UMBRASUPPORT)

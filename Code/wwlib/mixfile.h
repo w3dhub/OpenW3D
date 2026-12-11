@@ -37,9 +37,6 @@
 #ifndef	MIXFILE_H
 #define	MIXFILE_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	FFACTORY_H
 	#include "ffactory.h"

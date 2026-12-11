@@ -35,7 +35,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "timemgr.h"
-#include "always.h"
 #include "ww3d.h"
 #include "debug.h"
 #include "slist.h"

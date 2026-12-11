@@ -41,9 +41,6 @@
 #ifndef	SURFACEEFFECTS_H
 #define	SURFACEEFFECTS_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 class	Matrix3D;
 class PhysClass;

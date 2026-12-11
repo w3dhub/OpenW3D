@@ -39,7 +39,6 @@
 #ifndef VISGENPROGRESS_H
 #define VISGENPROGRESS_H
 
-#include "always.h"
 
 /**
 ** VisGenProgressClass

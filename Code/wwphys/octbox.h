@@ -43,7 +43,6 @@
 #ifndef OCTBOX_H
 #define OCTBOX_H
 
-#include "always.h"
 #include "obbox.h"
 #include "rbody.h"
 

@@ -44,7 +44,6 @@
 #ifndef STATICAABTREECULL_H
 #define STATICAABTREECULL_H
 
-#include "always.h"
 #include "physaabtreecull.h"
 #include "wwdebug.h"
 #include "physlist.h"

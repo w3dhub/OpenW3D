@@ -37,9 +37,6 @@
 #ifndef	DAMAGEZONE_H
 #define	DAMAGEZONE_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef OBBOX_H
 	#include "obbox.h"

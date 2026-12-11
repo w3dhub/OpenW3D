@@ -41,7 +41,6 @@
 #ifndef	BUILDING_H
 #define	BUILDING_H
 
-#include "always.h"
 #include "damageablegameobj.h"
 #include "combatphysobserver.h"
 #include "buildingaggregate.h"

@@ -42,7 +42,6 @@
 #define COLMATH_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 #ifndef VECTOR3_H

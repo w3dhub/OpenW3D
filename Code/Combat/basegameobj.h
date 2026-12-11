@@ -37,9 +37,6 @@
 #ifndef	BASEGAMEOBJ_H
 #define	BASEGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef PERSIST_H
 	#include "persist.h"

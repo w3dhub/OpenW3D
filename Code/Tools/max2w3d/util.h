@@ -40,7 +40,6 @@
 #define UTIL_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 #include <Max.h>

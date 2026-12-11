@@ -39,7 +39,6 @@
 #ifndef ANIMCOLLISIONMANAGER_H
 #define ANIMCOLLISIONMANAGER_H
 
-#include "always.h"
 #include "ridermanager.h"
 #include "matrix3d.h"
 #include "vector.h"

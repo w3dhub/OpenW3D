@@ -43,7 +43,6 @@
 #ifndef ASSETMGR_H
 #define ASSETMGR_H
 
-#include "always.h"
 #include "vector.h"
 #include "htreemgr.h"
 #include "hanimmgr.h"

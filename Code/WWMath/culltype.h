@@ -42,7 +42,6 @@
 #ifndef CULLTYPE_H
 #define CULLTYPE_H
 
-#include "always.h"
 
 /*
 ** CullType is an enumeration of the possible results of a culling

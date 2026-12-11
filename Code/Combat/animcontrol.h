@@ -37,9 +37,6 @@
 #ifndef	ANIMCONTROL_H
 #define	ANIMCONTROL_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	HANIM_H
 	#include "hanim.h"

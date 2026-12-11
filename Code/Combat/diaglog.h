@@ -37,9 +37,6 @@
 #ifndef	DIAGLOG_H
 #define	DIAGLOG_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #include "wwformat.h"
 

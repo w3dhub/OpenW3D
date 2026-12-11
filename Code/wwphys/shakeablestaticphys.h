@@ -40,7 +40,6 @@
 #ifndef SHAKEABLESTATICPHYS_H
 #define SHAKEABLESTATICPHYS_H
 
-#include "always.h"
 #include "staticanimphys.h"
 
 

@@ -47,7 +47,6 @@
 #include "osdep/osdep.h"
 #endif
 
-#include "always.h"
 #include "vector.h"
 #include <cstdint>
 #include <unordered_map>

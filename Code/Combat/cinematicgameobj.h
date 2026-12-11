@@ -37,9 +37,6 @@
 #ifndef	CINEMATICGAMEOBJ_H
 #define	CINEMATICGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef ARMEDGAMEOBJ_H
 	#include "armedgameobj.h"

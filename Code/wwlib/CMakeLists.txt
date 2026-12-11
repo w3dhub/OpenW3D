@@ -59,7 +59,6 @@ set(WWLIB_SRC
     wwstring.cpp
     xpipe.cpp
     xstraw.cpp
-    always.h
     argv.h
     b64pipe.h
     b64straw.h

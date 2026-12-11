@@ -43,7 +43,6 @@
 
 #if defined(OPENW3D_WIN32)
 
-#include	"always.h"
 #include	"vector.h"
 #include	"win.h"
 

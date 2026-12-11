@@ -42,7 +42,6 @@
 #ifndef QUAT_H
 #define QUAT_H
 
-#include "always.h"
 #include "wwmath.h"
 #include "wwmatrix3.h"
 #include "vector3.h"

@@ -40,7 +40,6 @@
 #ifndef	CNETWORK_H
 #define	CNETWORK_H
 
-#include "always.h"
 #include "vector3.h"
 #include "w3d_file.h"
 #include "teammanager.h"

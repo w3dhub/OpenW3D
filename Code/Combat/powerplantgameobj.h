@@ -41,7 +41,6 @@
 #ifndef	__POWERPLANTGAMEOBJ_H
 #define	__POWERPLANTGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

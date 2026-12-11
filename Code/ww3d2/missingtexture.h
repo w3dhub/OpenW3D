@@ -23,7 +23,6 @@
 #ifndef DX8_MISSING_TEXTURE_H
 #define DX8_MISSING_TEXTURE_H
 
-#include "always.h"
 
 struct IDirect3DTexture9;
 struct IDirect3DSurface9;

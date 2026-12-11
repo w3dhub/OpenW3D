@@ -33,7 +33,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 #include "FirewallWait.h"
 #include "nat.h"
 #include	"string_ids.h"

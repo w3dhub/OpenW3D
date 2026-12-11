@@ -42,7 +42,6 @@
 #define FFACTORY_H
 
 #ifndef ALWAYS_H
-#include "always.h"
 #endif
 
 #include "mutex.h"
