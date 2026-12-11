@@ -41,7 +41,6 @@
 #ifndef	__REPAIRBAYGAMEOBJ_H
 #define	__REPAIRBAYGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

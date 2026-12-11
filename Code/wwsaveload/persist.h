@@ -42,7 +42,6 @@
 #ifndef PERSIST_H
 #define PERSIST_H
 
-#include "always.h"
 #include "refcount.h"
 #include "postloadable.h"
 

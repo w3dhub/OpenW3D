@@ -44,7 +44,6 @@
  *   RandomStraw::~RandomStraw -- Destructor for random straw class.                           *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include	"always.h"
 #include	"rndstraw.h"
 #include	"sha.h"
 #include	<limits.h>

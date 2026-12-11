@@ -37,9 +37,6 @@
 #ifndef	SCRIPTABLEGAMEOBJ_H
 #define	SCRIPTABLEGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	BASEGAMEOBJ_H
 	#include "basegameobj.h"

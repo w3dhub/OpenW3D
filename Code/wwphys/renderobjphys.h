@@ -42,7 +42,6 @@
 #ifndef RENDEROBJPHYS_H
 #define RENDEROBJPHYS_H
 
-#include "always.h"
 #include "dynamicphys.h"
 #include "pscene.h"
 #include "wwdebug.h"

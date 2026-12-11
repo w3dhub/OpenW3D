@@ -37,7 +37,6 @@
 #ifndef	__CNCMODESETTINGS_H__
 #define	__CNCMODESETTINGS_H__
 
-#include "always.h"
 #include "definition.h"
 
 class CNCModeSettingsDef :

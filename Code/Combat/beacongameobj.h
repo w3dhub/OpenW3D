@@ -41,7 +41,6 @@
 #ifndef	__BEACONGAMEOBJ_H
 #define	__BEACONGAMEOBJ_H
 
-#include "always.h"
 #include "simplegameobj.h"
 #include "timemgr.h"
 

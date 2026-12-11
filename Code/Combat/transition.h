@@ -41,7 +41,6 @@
 #ifndef	TRANSITION_H
 #define	TRANSITION_H
 
-#include "always.h"
 #include "matrix3d.h"
 #include "aabox.h"
 #include "gameobjref.h"

@@ -44,7 +44,6 @@
 #define GRIDEFFECT_H
 
 
-#include "always.h"
 #include "materialeffect.h"
 #include "matrix3d.h"
 

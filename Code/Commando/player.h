@@ -41,7 +41,6 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "always.h"
 #include "playerdata.h"
 #include "bittype.h"
 #include "boolean.h"

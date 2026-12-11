@@ -44,7 +44,6 @@
 #define __EDITABLE_H
 
 
-#include "always.h"
 #include "persist.h"
 #include "parameter.h"
 #include "simpleparameter.h"

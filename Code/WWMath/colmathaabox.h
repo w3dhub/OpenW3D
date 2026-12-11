@@ -45,7 +45,6 @@
 #ifndef COLMATHAABOX_H
 #define COLMATHAABOX_H
 
-#include "always.h"
 #include "aabox.h"
 #include "vector3.h"
 #include "lineseg.h"

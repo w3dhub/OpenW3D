@@ -41,7 +41,6 @@
 #ifndef _SUBTITLEMANAGER_H_
 #define _SUBTITLEMANAGER_H_
 
-#include "always.h"
 #include <wwlib/vector.h>
 #include <windows.h>
 #include "render2dsentence.h"

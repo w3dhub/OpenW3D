@@ -42,10 +42,6 @@
 #ifndef ROBJLIST_H
 #define ROBJLIST_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef MULTILIST_H
 #include "multilist.h"
 #endif

@@ -39,7 +39,6 @@
 #ifndef DYNAMICPHYS_H
 #define DYNAMICPHYS_H
 
-#include "always.h"
 #include "phys.h"
 
 class DynamicPhysDefClass;

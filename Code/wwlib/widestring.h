@@ -43,7 +43,6 @@
 
 #include <string.h>
 #include <stdarg.h>
-#include "always.h"
 #include "wwdebug.h"
 #include "win.h"
 #include "wwstring.h"

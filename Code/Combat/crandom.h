@@ -37,9 +37,6 @@
 #ifndef	CRANDOM_H
 #define	CRANDOM_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	RANDOM_H
 	#include "random.h"

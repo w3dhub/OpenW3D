@@ -43,7 +43,6 @@
 #ifndef SAVELOAD_H
 #define SAVELOAD_H
 
-#include "always.h"
 #include "pointerremap.h"
 #include "bittype.h"
 #include "slist.h"

@@ -37,9 +37,6 @@
 #ifndef	CAMPAIGN_H
 #define	CAMPAIGN_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 class	ChunkSaveClass;
 class	ChunkLoadClass;

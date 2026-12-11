@@ -41,7 +41,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include	"always.h"
 #include	"pkpipe.h"
 #include	<string.h>
 

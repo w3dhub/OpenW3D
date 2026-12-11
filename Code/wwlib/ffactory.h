@@ -41,10 +41,6 @@
 #ifndef FFACTORY_H
 #define FFACTORY_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include "mutex.h"
 #include "vector.h"
 #include "wwstring.h"

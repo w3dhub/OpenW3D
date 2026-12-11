@@ -43,10 +43,6 @@
 #ifndef ARGV_H
 #define ARGV_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifdef _UNIX
 #include "osdep.h"
 #endif

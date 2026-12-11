@@ -43,7 +43,6 @@
 #ifndef PHYSTEXPROJECT_H
 #define PHYSTEXPROJECT_H
 
-#include "always.h"
 #include "texproject.h"
 
 class PhysClass;

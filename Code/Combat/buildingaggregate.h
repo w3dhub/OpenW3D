@@ -44,7 +44,6 @@
 #ifndef BUILDINGAGGREGATE_H
 #define BUILDINGAGGREGATE_H
 
-#include "always.h"
 #include "staticanimphys.h"
 #include "buildingstate.h"
 

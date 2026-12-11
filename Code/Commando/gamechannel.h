@@ -32,7 +32,6 @@
 #define GAMECHANNEL_H
 
 #include "wwdebug.h"
-#include "always.h"
 #include <WWOnline/RefPtr.h>
 #include "refcount.h"
 

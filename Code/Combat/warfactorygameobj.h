@@ -39,7 +39,6 @@
 #ifndef	__WARFACTORYGAMEOBJ_H
 #define	__WARFACTORYGAMEOBJ_H
 
-#include "always.h"
 #include "vehiclefactorygameobj.h"
 
 

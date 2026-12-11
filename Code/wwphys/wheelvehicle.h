@@ -42,10 +42,6 @@
 #ifndef WHEELVEHICLE_H
 #define WHEELVEHICLE_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef MOTORVEHICLE_H
 #include "motorvehicle.h"
 #endif

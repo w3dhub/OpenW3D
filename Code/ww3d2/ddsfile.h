@@ -23,7 +23,6 @@
 #pragma once
 #endif
 
-#include "always.h"
 #include "ww3dformat.h"
 #include "wwstring.h"
 

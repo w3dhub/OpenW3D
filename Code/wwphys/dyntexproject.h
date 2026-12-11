@@ -40,7 +40,6 @@
 #ifndef DYNTEXPROJECT_H
 #define DYNTEXPROJECT_H
 
-#include "always.h"
 #include "phystexproject.h"
 
 /**

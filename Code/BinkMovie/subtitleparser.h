@@ -41,7 +41,6 @@
 #ifndef _SUBTITLEPARSER_H_
 #define _SUBTITLEPARSER_H_
 
-#include "always.h"
 #include "unichar.h"
 #include <wwlib/vector.h>
 #include <stddef.h>

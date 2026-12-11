@@ -38,10 +38,6 @@
 #ifndef __SLNODE_H__
 #define __SLNODE_H__
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include "mempool.h"
 
 //	Forward references for friend	classes

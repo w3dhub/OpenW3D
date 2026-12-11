@@ -37,9 +37,6 @@
 #ifndef	POWERUP_H
 #define	POWERUP_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef SIMPLEGAMEOBJ_H
 	#include "simplegameobj.h"

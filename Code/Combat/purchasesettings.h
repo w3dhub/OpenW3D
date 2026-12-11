@@ -41,7 +41,6 @@
 #ifndef __PURCHASESETTINGS_H
 #define __PURCHASESETTINGS_H
 
-#include "always.h"
 #include "definition.h"
 #include "widestring.h"
 

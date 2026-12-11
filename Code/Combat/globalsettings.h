@@ -37,9 +37,6 @@
 #ifndef	GLOBALSETTINGS_H
 #define	GLOBALSETTINGS_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef DEFINITION_H
 	#include "definition.h"

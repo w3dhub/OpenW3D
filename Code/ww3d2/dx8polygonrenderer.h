@@ -45,7 +45,6 @@
 #define DX8_POLYGON_RENDERER_H
 
 
-#include "always.h"
 #include "meshmdl.h"
 #include "dx8list.h"
 #include "sortingrenderer.h"

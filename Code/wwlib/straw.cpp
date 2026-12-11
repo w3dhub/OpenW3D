@@ -37,7 +37,6 @@
  *   Straw::~Straw -- Destructor for a straw segment.                                          *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include	"always.h"
 #include	"straw.h"
 #include	<stddef.h>
 //#include	<string.h>

@@ -37,9 +37,6 @@
 #ifndef	PLAYERDATA_H
 #define	PLAYERDATA_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEOBJREF_H
 	#include "gameobjref.h"

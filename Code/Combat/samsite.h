@@ -37,9 +37,6 @@
 #ifndef	SAMSITE_H
 #define	SAMSITE_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef SMARTGAMEOBJ_H
 	#include "smartgameobj.h"

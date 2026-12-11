@@ -37,9 +37,6 @@
 #ifndef	INPUT_H
 #define	INPUT_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	WWMATH_H
 	#include "wwmath.h"

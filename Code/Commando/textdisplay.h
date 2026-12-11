@@ -37,9 +37,6 @@
 #ifndef	TEXTDISPLAY_H
 #define	TEXTDISPLAY_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEMODE_H
 	#include "gamemode.h"

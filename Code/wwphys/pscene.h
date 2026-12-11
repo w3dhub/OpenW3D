@@ -42,7 +42,6 @@
 #ifndef PSCENE_H
 #define PSCENE_H
 
-#include "always.h"
 #include "scene.h"
 #include "widgetuser.h"
 #include "physlist.h"
