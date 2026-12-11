@@ -37,9 +37,6 @@
 #ifndef	COMMANDOIDS_H
 #define	COMMANDOIDS_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SAVELOADIDS_H
 	#include "saveloadids.h"

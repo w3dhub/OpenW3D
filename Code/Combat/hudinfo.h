@@ -38,9 +38,6 @@
 #ifndef HUDINFO_H
 #define HUDINFO_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef PHYSICALGAMEOBJ_H
 	#include "physicalgameobj.h"

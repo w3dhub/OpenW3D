@@ -39,7 +39,6 @@
 #ifndef MESHMATDESC_H
 #define MESHMATDESC_H
 
-#include "always.h"
 #include "vector2.h"
 #include "vector3.h"
 #include "vector3i.h"

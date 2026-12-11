@@ -37,9 +37,6 @@
 #ifndef	REFLIST_H
 #define	REFLIST_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	WWDEBUG_H
 	#include "wwdebug.h"

@@ -42,10 +42,6 @@
 #ifndef FRAMEGRAB_H
 #define FRAMEGRAB_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef _WINDOWS_
 #include <windows.h>
 #endif

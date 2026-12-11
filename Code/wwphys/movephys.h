@@ -42,7 +42,6 @@
 #ifndef MOVEPHYS_H
 #define MOVEPHYS_H
 
-#include "always.h"
 #include "dynamicphys.h"
 #include "matrix3.h"
 #include "dynamicshadowmanager.h"

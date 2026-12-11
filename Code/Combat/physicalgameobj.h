@@ -37,9 +37,6 @@
 #ifndef	PHYSICALGAMEOBJ_H
 #define	PHYSICALGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	DAMAGEABLEGAMEOBJ_H
 	#include "damageablegameobj.h"

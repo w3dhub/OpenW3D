@@ -45,7 +45,6 @@
 #ifndef ANIMOBJ_H
 #define ANIMOBJ_H
 
-#include "always.h"
 #include "composite.h"
 #include "htree.h"
 

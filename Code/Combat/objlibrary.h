@@ -37,9 +37,6 @@
 #ifndef	OBJLIBRARY_H
 #define	OBJLIBRARY_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 class PhysicalGameObj;
 

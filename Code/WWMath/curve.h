@@ -42,10 +42,6 @@
 #ifndef CURVE_H
 #define CURVE_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef VECTOR_H
 #include "vector.h"
 #endif

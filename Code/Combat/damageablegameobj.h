@@ -41,7 +41,6 @@
 #ifndef	DAMAGEABLEGAMEOBJ_H
 #define	DAMAGEABLEGAMEOBJ_H
 
-#include "always.h"
 #include "scriptablegameobj.h"
 #include "damage.h"
 #include "encyclopediamgr.h"

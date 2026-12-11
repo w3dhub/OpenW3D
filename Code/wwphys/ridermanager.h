@@ -39,7 +39,6 @@
 #ifndef RIDERMANAGER_H
 #define RIDERMANAGER_H
 
-#include "always.h"
 #include "physlist.h"
 
 class Matrix3D;

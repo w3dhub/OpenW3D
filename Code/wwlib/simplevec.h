@@ -54,7 +54,6 @@
 #ifndef SIMPLEVEC_H
 #define SIMPLEVEC_H
 
-#include "always.h"
 #include <algorithm>
 #include <assert.h>
 #include <string.h>		// for memmove

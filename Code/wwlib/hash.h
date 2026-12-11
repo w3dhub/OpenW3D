@@ -43,7 +43,6 @@
 #ifndef HASH_H
 #define HASH_H
 
-#include "always.h"
 
 class HashTableIteratorClass;
 

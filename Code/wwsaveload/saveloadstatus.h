@@ -23,7 +23,6 @@
 #pragma once
 #endif
 
-#include "always.h"
 #include "wwstring.h"
 
 namespace SaveLoadStatus

@@ -37,9 +37,6 @@
 #ifndef	SMARTGAMEOBJ_H
 #define	SMARTGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef ARMEDGAMEOBJ_H
 	#include "armedgameobj.h"

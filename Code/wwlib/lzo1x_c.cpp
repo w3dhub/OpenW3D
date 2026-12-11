@@ -60,7 +60,6 @@
    markus.oberhumer@jk.uni-linz.ac.at
  */
 
-#include	"always.h"
 #include	"lzo1x.h"
 #include	"lzo_conf.h"
 #include "wwdebug.h"

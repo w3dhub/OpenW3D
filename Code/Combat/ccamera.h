@@ -38,9 +38,6 @@
 #ifndef CCAMERA_H
 #define CCAMERA_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef CAMERA_H
 	#include "camera.h"

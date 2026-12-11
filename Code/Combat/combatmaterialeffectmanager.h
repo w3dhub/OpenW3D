@@ -43,7 +43,6 @@
 #ifndef COMBATMATERIALEFFECTMANAGER_H
 #define COMBATMATERIALEFFECTMANAGER_H
 
-#include "always.h"
 
 class TransitionEffectClass;
 

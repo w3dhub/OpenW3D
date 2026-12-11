@@ -37,9 +37,6 @@
 #ifndef	CONSOLEFUNCTION_H
 #define	CONSOLEFUNCTION_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	VECTOR_H
 	#include "vector.h"

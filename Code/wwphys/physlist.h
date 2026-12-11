@@ -42,7 +42,6 @@
 #ifndef PHYSLIST_H
 #define PHYSLIST_H
 
-#include "always.h"
 #include "multilist.h"
 
 class PhysClass;

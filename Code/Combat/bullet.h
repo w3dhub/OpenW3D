@@ -37,9 +37,6 @@
 #ifndef	BULLET_H
 #define	BULLET_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 class	ChunkSaveClass;
 class	ChunkLoadClass;

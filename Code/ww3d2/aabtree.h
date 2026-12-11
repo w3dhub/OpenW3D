@@ -41,7 +41,6 @@
 #ifndef AABTREE_H
 #define AABTREE_H
 
-#include "always.h"
 #include "refcount.h"
 #include "simplevec.h"
 #include "vector3.h"

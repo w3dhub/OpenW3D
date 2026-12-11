@@ -37,9 +37,6 @@
 #ifndef	SCRIPTMAN_H
 #define	SCRIPTMAN_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SCRIPTEVENTS_H
 	#include "scriptevents.h"

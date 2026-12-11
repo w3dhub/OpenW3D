@@ -42,7 +42,6 @@
 #ifndef RENDOBJ_H
 #define RENDOBJ_H
 
-#include "always.h"
 #include "refcount.h"
 #include "sphere.h"
 #include "coltype.h"

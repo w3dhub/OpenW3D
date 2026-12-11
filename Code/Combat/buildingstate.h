@@ -45,7 +45,6 @@
 #ifndef BUILDINGSTATES_H
 #define BUILDINGSTATES_H
 
-#include "always.h"
 
 /**
 ** BuildingStateClass

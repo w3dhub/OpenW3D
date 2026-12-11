@@ -42,7 +42,6 @@
 #ifndef __WWAUDIO_H
 #define __WWAUDIO_H
 
-#include "always.h"
 
 #include "vector.h"
 #include "SoundBuffer.h"

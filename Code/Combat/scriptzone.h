@@ -37,9 +37,6 @@
 #ifndef	SCRIPTZONEOBJ_H
 #define	SCRIPTZONEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef SCRIPTABLEGAMEOBJ_H
 	#include "scriptablegameobj.h"

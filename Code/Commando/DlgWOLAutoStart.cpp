@@ -35,7 +35,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include "always.h"
 #include "renegadedialog.h"
 #include "AutoStart.h"
 #include "win.h"

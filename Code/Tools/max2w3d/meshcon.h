@@ -40,10 +40,6 @@
 #define MESHCON_H
 
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef CHUNKIO_H
 #include "chunkio.h"
 #endif

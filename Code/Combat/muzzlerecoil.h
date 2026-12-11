@@ -43,7 +43,6 @@
 #ifndef MUZZLERECOIL_H
 #define MUZZLERECOIL_H
 
-#include "always.h"
 
 class RenderObjClass;
 

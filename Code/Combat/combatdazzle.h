@@ -39,7 +39,6 @@
 #ifndef COMBATDAZZLE_H
 #define COMBATDAZZLE_H
 
-#include "always.h"
 #include "dazzle.h"
 
 /**

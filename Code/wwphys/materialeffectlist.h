@@ -44,7 +44,6 @@
 #ifndef MATERIALEFFECTLIST_H
 #define MATERIALEFFECTLIST_H
 
-#include "always.h"
 #include "multilist.h"
 
 class MaterialEffectClass;

@@ -40,7 +40,6 @@
 #ifndef	COMNETRCV_H
 #define	COMNETRCV_H
 
-#include "always.h"
 
 class cPacket;
 

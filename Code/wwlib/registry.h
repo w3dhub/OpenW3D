@@ -40,10 +40,6 @@
 #ifndef REGISTRY_H
 #define REGISTRY_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include "vector.h"
 #include "wwstring.h"
 #include "widestring.h"
