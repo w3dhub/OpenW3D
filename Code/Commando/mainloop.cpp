@@ -76,10 +76,22 @@ int		ExitCode = EXIT_SUCCESS;
 #ifdef OPENW3D_SDL3
 #include <SDL3/SDL.h>
 #include "directinput.h"
+#include "renegadedialogmgr.h"
+#include "wwuiinput.h"
 
 static void Handle_SDL_Events(){
 	SDL_Event event;
     while (SDL_PollEvent(&event)) {
+		//
+		//	Pass the event through to the UI input handler, the same as
+		// Main_Window_Proc does for the Win32 window messages.
+		//
+		if (_TheWWUIInput && Input::Is_Console_Enabled () == false) {
+			if(_TheWWUIInput->ProcessEvent(event)){
+				continue;
+			}
+		}
+
 		switch(event.type){
 			case SDL_EVENT_KEY_DOWN:
 			case SDL_EVENT_KEY_UP:
@@ -101,7 +113,6 @@ static void Handle_SDL_Events(){
 			case SDL_EVENT_WINDOW_FOCUS_LOST:
 			GameInFocus = false;
 			break;
-
 
 			default:
 			WWDEBUG_SAY(("Unknown SDL event\n"));
