@@ -1,6 +1,7 @@
 /*
 **	Command & Conquer Renegade(tm)
 **	Copyright 2025 Electronic Arts Inc.
+**	Copyright 2025-2027 OpenW3D Contributors
 **	Copyright 2025 OpenW3D
 **
 **	This program is free software: you can redistribute it and/or modify
