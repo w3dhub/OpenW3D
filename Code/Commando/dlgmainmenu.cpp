@@ -66,6 +66,9 @@
 #include "translatedb.h"
 #include "string_ids.h"
 #include "gamespyadmin.h"
+#include "gitinfo.h"
+#include <filesystem>
+#include <regex>
 
 ////////////////////////////////////////////////////////////////
 //	Static member initialization
@@ -312,42 +315,32 @@ StringClass
 MainMenuDialogClass::Choose_Skirmish_Map (void)
 {
 	DynamicVectorClass<StringClass>	map_list;
-	WIN32_FIND_DATAA find_info	= { 0 };
-	BOOL keep_going				= true;
-	HANDLE file_find				= nullptr;
-	StringClass file_filter;
 
 	//
 	// Look for any skirmish maps.
 	//
-	file_filter.Format("data/skirmish*.mix");
-	keep_going = true;
-	for (file_find = ::FindFirstFileA (file_filter, &find_info);
-		 (file_find != INVALID_HANDLE_VALUE) && keep_going;
-		  keep_going = ::FindNextFileA (file_find, &find_info))
-	{
-		map_list.Add (find_info.cFileName);
-	}
-
-	if (file_find != INVALID_HANDLE_VALUE) {
-		::FindClose (file_find);
+	const std::regex skirmish_filter("^Skirmish.*\\.mix$", std::regex::icase);
+	for (const auto& entry : std::filesystem::directory_iterator("Data")) {
+			if (entry.is_regular_file()) {
+					std::string filename = entry.path().filename().string();
+					if (std::regex_match(filename, skirmish_filter)) {
+							map_list.Add(filename.c_str());
+					}
+			}
 	}
 
 	if (map_list.Count() == 0) {
 		//
 		// No skirmish maps found. Look for a C&C map.
 		//
-		file_filter.Format("data/c&c_*.mix");
-		keep_going = true;
-		for (file_find = ::FindFirstFileA (file_filter, &find_info);
-			 (file_find != INVALID_HANDLE_VALUE) && keep_going;
-			  keep_going = ::FindNextFileA (file_find, &find_info))
-		{
-			map_list.Add (find_info.cFileName);
-		}
-
-		if (file_find != INVALID_HANDLE_VALUE) {
-			::FindClose (file_find);
+		const std::regex cnc_filter("^C&C_.*\\.mix$", std::regex::icase);
+		for (const auto& entry : std::filesystem::directory_iterator("Data")) {
+				if (entry.is_regular_file()) {
+						std::string filename = entry.path().filename().string();
+						if (std::regex_match(filename, cnc_filter)) {
+								map_list.Add(filename.c_str());
+						}
+				}
 		}
 	}
 
@@ -503,11 +496,19 @@ MainMenuDialogClass::Update_Version_Number (void)
 	// Put the version string into the dialog
 	//
 	WideStringClass version_string;
-	// Add build number temporarily. Will probably be removed for shipping.
-	WideStringClass build_number(BuildInfoClass::Get_Build_Number_String(), true);
-	WideStringClass build_initials(BuildInfoClass::Get_Builder_Initials(), true);
+	WideStringClass build_ver(BuildInfoClass::Get_Build_Version_String(), true);
+
+	WideStringClass build_hash(BuildInfoClass::Get_Build_Commit_String(), true);
+	if(BuildInfoClass::Is_Build_Dirty())
+		build_hash += U_CHAR("~");
+
 	WideStringClass build_date(BuildInfoClass::Get_Build_Date_String(), true);
-	version_string.Format (U_CHAR("v%d.%.3d %s-%s %s"), (version_major >> 16), (version_major & 0xFFFF), build_initials.Peek_Buffer(), build_number.Peek_Buffer(), build_date.Peek_Buffer());
+	WideStringClass build_author(BuildInfoClass::Get_Builder_Name(), true);
+	version_string.Format (U_CHAR("%s %s %s %s"),
+		static_cast<const unichar_t*>(build_ver),
+		static_cast<const unichar_t*>(build_hash),
+		static_cast<const unichar_t*>(build_author),
+		static_cast<const unichar_t*>(build_date));
 	Set_Dlg_Item_Text (IDC_VERSION_STATIC, version_string);
 }
 

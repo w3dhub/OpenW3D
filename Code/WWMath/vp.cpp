@@ -40,6 +40,7 @@
 #include "matrix4.h"
 #include "wwdebug.h"
 #include "cpudetect.h"
+#include <algorithm>
 #include <memory.h>
 
 void VectorProcessorClass::Prefetch(void* /* address */)

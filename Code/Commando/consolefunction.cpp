@@ -160,7 +160,6 @@
 #include "lightsolve.h"
 #include "lightsolvecontext.h"
 #include "debugbreak.h"
-#include "openw3d.h"
 
 
 
@@ -1043,7 +1042,6 @@ public:
 	virtual	const char * Get_Help( void ) override	{ return "TOM - Annoyance-reduction registry tweaks customized by Tom."; }
 	virtual	void Activate( const char * /* input */ ) override {
 
-		INIClass ini(W3D_CONF_FILE);
 		//
 		// Enable a good level of diagnostics - all devices and types except
 		// screen and netprolific
@@ -1086,9 +1084,13 @@ public:
 		//
 		// Set 800 x 600, windowed mode
 		//
-		ini.Put_Int(W3D_SECTION_RENDER, VALUE_INI_RENDER_DEVICE_WIDTH, 800);
-		ini.Put_Int(W3D_SECTION_RENDER, VALUE_INI_RENDER_DEVICE_HEIGHT, 600);
-		ini.Put_Bool(W3D_SECTION_RENDER, VALUE_INI_RENDER_DEVICE_WINDOWED, true);
+		{
+		RegistryClass registry(APPLICATION_SUB_KEY_NAME_RENDER);
+		WWASSERT(registry.Is_Valid());
+		registry.Set_Int(VALUE_NAME_RENDER_DEVICE_WIDTH, 800);
+		registry.Set_Int(VALUE_NAME_RENDER_DEVICE_HEIGHT, 600);
+		registry.Set_Bool(VALUE_NAME_RENDER_DEVICE_WINDOWED, true);
+		}
 
 		/*
 		//
@@ -1132,11 +1134,13 @@ public:
 		//
 		// Set gamma etc so that they don't screw up debugging
 		//
-		ini.Put_Int(W3D_SECTION_SYSTEM, "Gamma", 1);
-		ini.Put_Int(W3D_SECTION_SYSTEM, "Brightness", 0);
-		ini.Put_Int(W3D_SECTION_SYSTEM, "Contrast", 1);
-
-		OpenW3D::Save_Config(ini);
+		{
+		RegistryClass registry(APPLICATION_SUB_KEY_NAME_SYSTEM_SETTINGS);
+		WWASSERT(registry.Is_Valid());
+		registry.Set_Int("Gamma",			1);
+		registry.Set_Int("Brightness",	0);
+		registry.Set_Int("Contrast",		1);
+		}
 	}
 };
 
@@ -2912,9 +2916,9 @@ public:
 
 class KillConsoleFunctionClass : public ConsoleFunctionClass {
 public:
-	virtual LPCSTR Get_Name(void) override	{return "kill";}
-	virtual LPCSTR Get_Help(void) override	{return "KILL <object types> <percent=n> <id=xxxxx> - kills % of types (vehicles,soldiers,powerups,c4s,armeds,smarts,all). Server only";}
-	virtual void Activate(LPCSTR input) override {
+	virtual const char * Get_Name(void) override	{return "kill";}
+	virtual const char * Get_Help(void) override	{return "KILL <object types> <percent=n> <id=xxxxx> - kills % of types (vehicles,soldiers,powerups,c4s,armeds,smarts,all). Server only";}
+	virtual void Activate(const char * input) override {
 
 		/*
 		if (!cNetwork::I_Am_Server()) {
@@ -3316,7 +3320,7 @@ public:
 
 	virtual	void Activate( const char * input ) override {
       WWASSERT(input != nullptr);
-      ULONG bbo = (ULONG) ::atol(input);
+      unsigned bbo = (unsigned) ::atol(input);
 		if (bbo > 0) {
 
       	if (cNetwork::I_Am_Server()) {
@@ -4693,7 +4697,7 @@ public:
 		   Print("%s", Get_Help());
 		} else {
 
-			ULONG ip = p_player->Get_Ip_Address();
+			unsigned ip = p_player->Get_Ip_Address();
 			HOSTENT * p_host = ::gethostbyaddr((char *) &ip, sizeof(ip), AF_INET);
 			char resolved_ip[100] = "";
 			if (p_host != nullptr) {
@@ -5340,6 +5344,17 @@ void ConsoleFunctionManager::Next_Verbose_Help_Screen(void)
 //------------------------------------------------------------------------------------
 void	ConsoleFunctionManager::Parse_Input( const char * string )
 {
+#ifdef FREEDEDICATEDSERVER
+	// Some builds omit these development commands entirely. Give the same
+	// explanation in every dedicated build, without enabling a display mode.
+	for (const char *command : {"profile", "quick_stats", "qs", "stats"}) {
+		const size_t length = strlen(command);
+		if (!strnicmp(string, command, length) && (string[length] == '\0' || string[length] == ' ')) {
+			ConsoleBox.Set_Profile_Mode(true);
+			return;
+		}
+	}
+#endif
 	if (!strnicmp(string, "help", 4)) {
 		Help( string + 4 );
 	} else {

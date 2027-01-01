@@ -91,6 +91,7 @@ void operator delete(void *p, size_t size) noexcept;
 #ifndef _alloca
 #define _alloca(size) alloca(size)
 #endif
+
 #endif // !_WIN32
 
 #endif

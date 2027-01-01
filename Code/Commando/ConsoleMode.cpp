@@ -53,6 +53,13 @@
 #include "specialbuilds.h"
 #include "ServerSettings.h"
 #include <limits>
+#include <filesystem>
+#include <chrono>
+#include <regex>
+#ifdef FREEDEDICATEDSERVER
+#include "console/ConsoleHost.h"
+#include "gamedata.h"
+#endif
 
 /*
 ** Single instance of console.
@@ -134,6 +141,14 @@ ConsoleModeClass::~ConsoleModeClass(void)
  *=============================================================================================*/
 void ConsoleModeClass::Init(void)
 {
+#ifdef FREEDEDICATEDSERVER
+	if (Host) {
+		Print("Renegade Free Dedicated Server ");
+		Print("v%s %s-%s %s\n", BuildInfoClass::Get_Build_Version_String(), BuildInfoClass::Get_Build_Commit_String(), BuildInfoClass::Get_Build_Number_String(), BuildInfoClass::Get_Build_Date_String());
+		Print("Console mode active\n");
+		return;
+	}
+#endif
 	if (ConsoleOutputHandle == INVALID_HANDLE_VALUE) {
 
 		/*
@@ -199,7 +214,7 @@ void ConsoleModeClass::Init(void)
 #else  //FREEDEDICATEDSERVER
 			Print("Renegade ");
 #endif //FREEDEDICATEDSERVER
-			Print("v%d.%.3d %s-%s %s\n", (version_major >> 16), (version_major & 0xFFFF), BuildInfoClass::Get_Builder_Initials(), BuildInfoClass::Get_Build_Number_String(), BuildInfoClass::Get_Build_Date_String());
+			Print("v%s %s-%s %s\n", BuildInfoClass::Get_Build_Version_String(), BuildInfoClass::Get_Build_Commit_String(), BuildInfoClass::Get_Build_Number_String(), BuildInfoClass::Get_Build_Date_String());
 			Print("Console mode active\n");
 
 			LastKeypressTime = 0;
@@ -289,6 +304,7 @@ StringClass ConsoleModeClass::Compose_Window_Title(char *name, char *settings, b
  *=============================================================================================*/
 void ConsoleModeClass::Set_Title(char *name, char *settings)
 {
+	if (Host) return;
 	if (ConsoleOutputHandle) {
 		StringClass title = Compose_Window_Title(name, settings, SlaveMaster.Am_I_Slave());
 		strcpy(Title, title.Peek_Buffer());
@@ -316,7 +332,7 @@ void ConsoleModeClass::Set_Title(char *name, char *settings)
  *=============================================================================================*/
 void ConsoleModeClass::Print(char const * string, ...)
 {
-	if (ConsoleOutputHandle != INVALID_HANDLE_VALUE) {
+	if (Host || ConsoleOutputHandle != INVALID_HANDLE_VALUE) {
 		char buffer[8192];
 
 		va_list va;
@@ -362,7 +378,7 @@ void ConsoleModeClass::Print_Maybe(char const * string, ...)
 		va_end(va);
 		Log_To_Disk(buffer);
 
-		if (Pos == 1 && (TIMEGETTIME() - LastKeypressTime > 5 * 1000) && ConsoleOutputHandle != INVALID_HANDLE_VALUE) {
+		if (Host || (Pos == 1 && (TIMEGETTIME() - LastKeypressTime > 5 * 1000) && ConsoleOutputHandle != INVALID_HANDLE_VALUE)) {
 
 			/*
 			** Have to use '%s' here or we end up doing the formatting twice.
@@ -426,7 +442,20 @@ void ConsoleModeClass::cprintf(char const * string, ...)
 		/*
 		** Have to use '%s' here or we end up doing the formatting twice.
 		*/
-		::_cprintf("%s", buffer);
+#ifdef FREEDEDICATEDSERVER
+		if (Host) {
+			// Legacy progress messages end in CR to overwrite the current line.
+			// The dedicated host emits complete plain lines instead.
+			std::string plain;
+			for (const char *ch = buffer; *ch; ++ch) {
+				if (*ch == '\r' && ch[1] == '\n') continue;
+				plain += *ch == '\r' ? '\n' : *ch;
+			}
+			Host->Write(plain);
+		}
+		else
+#endif
+			::_cprintf("%s", buffer);
 		GameSideServerControlClass::Print("%s", buffer);
 	}
 }
@@ -450,37 +479,32 @@ void ConsoleModeClass::cprintf(char const * string, ...)
 const char *ConsoleModeClass::Get_Log_File_Name(void)
 {
 	static char _log_file_name[256];
-	static int _last_day = -1;
+	static unsigned _last_day = UINT_MAX;
 
-	SYSTEMTIME time;
-	GetLocalTime(&time);
-	sprintf(_log_file_name, "renlog_%d-%d-%02d.txt", time.wMonth, time.wDay, time.wYear);
+	// Generate filename for today.
+	std::chrono::time_point time(std::chrono::system_clock::now());
+	std::chrono::year_month_day ymd(std::chrono::floor<std::chrono::days>(time));
+	sprintf(_log_file_name, "renlog_%04d-%02u-%02u.txt", static_cast<int>(ymd.year()), static_cast<unsigned>(ymd.month()), static_cast<unsigned>(ymd.day()));
 
-	if (_last_day != time.wDay && ServerSettingsClass::Get_Disk_Log_Size() != -1) {
-		_last_day = time.wDay;
+	// Rotate any logs that are older than the oldest allowed.
+	if (_last_day != static_cast<unsigned>(ymd.day()) && ServerSettingsClass::Get_Disk_Log_Size() != -1) {
+		_last_day = static_cast<unsigned>(ymd.day());
+		std::chrono::time_point oldest(time - std::chrono::hours(ServerSettingsClass::Get_Disk_Log_Size() * 24));
+		std::filesystem::file_time_type oldfile;
+#ifdef _LIBCPP_VERSION
+		oldfile = std::chrono::file_clock::from_sys(oldest);
+#else
+		oldfile = std::chrono::clock_cast<std::chrono::file_clock>(oldest);
+#endif
+		std::regex filter("^renlog_.*\\.txt$", std::regex::icase);
 
-		FILETIME file_time;
-		if (SystemTimeToFileTime(&time, &file_time)) {
-			int64_t int_file_time;
-			memcpy(&int_file_time, &file_time, sizeof(int_file_time));
-			int64_t time_diff = ((int64_t)10000000) * ((int64_t)60*60*24*ServerSettingsClass::Get_Disk_Log_Size());
-			int_file_time -= time_diff;
-			memcpy(&file_time, &int_file_time, sizeof(file_time));
-
-			/*
-			** Find all log files.
-			*/
-  			WIN32_FIND_DATAA find_data;
-			HANDLE find_handle = FindFirstFileA("renlog_*.txt", &find_data);
-			while (find_handle != INVALID_HANDLE_VALUE) {
-				if (CompareFileTime(&find_data.ftLastWriteTime, &file_time) == -1) {
-					DeleteFileA(find_data.cFileName);
+		for (const auto& entry : std::filesystem::directory_iterator("./")) {
+				if (entry.is_regular_file()) {
+						std::string filename = entry.path().filename().string();
+						if (std::regex_match(filename, filter) && entry.last_write_time() < oldfile) {
+								std::filesystem::remove(entry);
+						}
 				}
-				if (!FindNextFileA(find_handle, &find_data)) {
-					break;
-				}
-			}
-			FindClose(find_handle);
 		}
 	}
 
@@ -505,7 +529,7 @@ const char *ConsoleModeClass::Get_Log_File_Name(void)
  *=============================================================================================*/
 void ConsoleModeClass::Log_To_Disk(const char *string)
 {
-	if (ConsoleOutputHandle != INVALID_HANDLE_VALUE) {
+	if (Host || ConsoleOutputHandle != INVALID_HANDLE_VALUE) {
 		if (ServerSettingsClass::Get_Disk_Log_Size() > 0) {
    		FILE *log_file = fopen(Get_Log_File_Name(), "at");
    		if (log_file != nullptr) {
@@ -538,6 +562,26 @@ void ConsoleModeClass::Log_To_Disk(const char *string)
  *=============================================================================================*/
 void ConsoleModeClass::Think(void)
 {
+#ifdef FREEDEDICATEDSERVER
+	if (Host) {
+		if (ShutdownDispatched) return;
+		if (Host->Shutdown_Requested()) {
+			ShutdownDispatched = true;
+			// Use the existing quit command: it also disables automatic restart.
+			ConsoleFunctionManager::Parse_Input("quit");
+			return;
+		}
+		if (cGameData::Is_Manual_Exit()) return;
+		std::vector<std::string> commands;
+		Host->Poll(commands);
+		for (const auto &command : commands) {
+			ConsoleFunctionManager::Parse_Input(command.c_str());
+			// quit/restart request exit asynchronously. Leave their restart choice
+			// intact instead of executing the rest of a piped command batch.
+			if (cGameData::Is_Manual_Exit()) return;
+		}
+	}
+#endif
 	static char string[256] = ">";
 	int key = 0;
 	static char suggestion[256] = "";
@@ -698,8 +742,11 @@ void ConsoleModeClass::Think(void)
 			}
 		}
 
+	}
+
+	if (Host || ConsoleInputHandle != INVALID_HANDLE_VALUE) {
 		/*
-		** Print up game info if console is idle.
+		** Preserve periodic game info, without a prompt for the dedicated host.
 		*/
 		delay--;
 		if (delay <= 0) {
@@ -721,7 +768,7 @@ void ConsoleModeClass::Think(void)
 					if (cNetwork::PServerConnection && cNetwork::PServerConnection->Get_Num_RHosts() != num_players) {
 						num_players = cNetwork::PServerConnection->Get_Num_RHosts();
 						ConsoleFunctionManager::Parse_Input("game_info");
-						cprintf(">");
+						if (!Host) cprintf(">");
 						last_info_time = time;
 						Apply_Attributes();
 					}
@@ -752,6 +799,15 @@ void ConsoleModeClass::Think(void)
  *=============================================================================================*/
 void ConsoleModeClass::Add_Message(WideStringClass *formatted_text, Vector3 *text_color, bool forced)
 {
+	if (Host) {
+		if (formatted_text) {
+			StringClass string(128, true);
+			formatted_text->Convert_To(string);
+			cprintf("%s", string.Peek_Buffer());
+			Log_To_Disk(string.Peek_Buffer());
+		}
+		return;
+	}
 
 	if (!ProfileMode && formatted_text && text_color && (forced || (Pos == 1 && TIMEGETTIME() - LastKeypressTime > 3 * 1000))) {
 
@@ -826,6 +882,7 @@ void ConsoleModeClass::Add_Message(WideStringClass *formatted_text, Vector3 *tex
  *=============================================================================================*/
 void ConsoleModeClass::Apply_Attributes(void)
 {
+	if (Host) return;
 
 	CONSOLE_SCREEN_BUFFER_INFO info;
 	int ok = GetConsoleScreenBufferInfo(ConsoleOutputHandle, &info);
@@ -856,8 +913,20 @@ void ConsoleModeClass::Apply_Attributes(void)
  * HISTORY:                                                                                    *
  *   1/13/2002 12:56PM ST : Created                                                            *
  *=============================================================================================*/
+void ConsoleModeClass::Set_Profile_Mode(bool set)
+{
+	if (Host) {
+		if (set) Print("Interactive profiling display is unavailable in the dedicated console.\n");
+		return;
+	}
+	ProfileMode = set;
+	LastProfileCRC = 0;
+	LastProfilePrint = 0;
+}
+
 void ConsoleModeClass::Update_Profile(StringClass profile_string)
 {
+	if (Host) return;
 
 	if (profile_string.Get_Length() && ProfileMode && TIMEGETTIME() - LastProfilePrint > 1500) {
 
@@ -954,6 +1023,7 @@ void ConsoleModeClass::Update_Profile(StringClass profile_string)
  *=============================================================================================*/
 void ConsoleModeClass::Handle_Profile_Key(int key)
 {
+	if (Host) return;
 	if (Get_Console()) {
 		if (key >= '0' && key <= '9') {
 			char profile_text[4];

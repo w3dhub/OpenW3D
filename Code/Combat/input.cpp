@@ -49,8 +49,7 @@
 #include "vehicle.h"
 #include "combat.h"
 #include "ccamera.h"
-
-#include <dinput.h>
+#include "openw3d_input.h"
 
 #include <stdio.h>
 #include <algorithm>
@@ -107,7 +106,6 @@ const char *DEFAULT_INPUT_FILENAME = "DEFAULT_INPUT.CFG";
 #define	ENTRY_MOUSE_INVERT			"MouseInvert"
 #define	ENTRY_MOUSE_2D_INVERT		"Mouse2DInvert"
 #define	ENTRY_TARGET_STEERING		"TargetSteering"
-
 
 typedef struct {
 	short	ID;
@@ -698,7 +696,7 @@ void	Input::Free_Mappings( void )
 }
 
 
-void	Input::Load_Registry( const char * /* key */ )
+void	Input::Load_Settings( const char * /* key */ )
 {
 	/*RegistryClass * registry = new RegistryClass( key );
 	WWASSERT( registry );
@@ -714,7 +712,7 @@ void	Input::Load_Registry( const char * /* key */ )
 
 }
 
-void	Input::Save_Registry( const char * /* key */ )
+void	Input::Save_Settings( const char * /* key */ )
 {
 	/*RegistryClass * registry = new RegistryClass( key );
 	WWASSERT( registry );

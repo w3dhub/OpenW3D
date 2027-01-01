@@ -13,6 +13,7 @@ endif()
 project(commando LANGUAGES C CXX)
 
 include(CTest)
+add_feature_info(OpenW3DTests BUILD_TESTING "Build OpenW3D automated tests")
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
@@ -36,6 +37,16 @@ add_feature_info(OpenW3DHeadless W3D_FDS "Build OpenW3D headless server")
 # Do we want to build extra SDK stuff or just the game binary?
 option(W3D_TOOLS "Build additional tools." ON)
 add_feature_info(OpenW3DTools W3D_TOOLS "Build OpenW3D Mod Tools")
+
+option(W3D_BUILD_DOCS "Enable the API documentation target." OFF)
+add_feature_info(OpenW3DDocs W3D_BUILD_DOCS "Build OpenW3D API documentation")
+if(W3D_BUILD_DOCS)
+    add_subdirectory(docs)
+endif()
+
+# Do we want to embed git information into the binary?
+option(W3D_EMBED_GIT_INFO "Embed information from git." ON)
+add_feature_info(W3DEmbedGit W3D_EMBED_GIT_INFO "Embed information from git")
 
 option(SYNTAX_CHECK_ONLY "Syntax check the files only?" OFF)
 add_feature_info(SyntaxCheck SYNTAX_CHECK_ONLY "Syntax check files only")
@@ -100,9 +111,6 @@ if(W3D_BUILD_QT_TOOLS)
     if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(FATAL_ERROR "Qt tooling is only supported for 64-bit builds. Configure with a 64-bit generator or set W3D_BUILD_QT_TOOLS=OFF.")
     endif()
-    set(CMAKE_AUTOMOC ON)
-    set(CMAKE_AUTOUIC ON)
-    set(CMAKE_AUTORCC ON)
     include(qt_tools)
 endif()
 
@@ -141,6 +149,10 @@ include(gamespy)
 
 # Add main build targets
 add_subdirectory(Code)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
 
 feature_summary(WHAT ENABLED_FEATURES DESCRIPTION "Enabled features:")
 feature_summary(WHAT DISABLED_FEATURES DESCRIPTION "Disabled features:")

@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QStringLiteral("0.1"));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QObject::tr("Renegade configuration (Qt prototype)"));
+    parser.setApplicationDescription(QObject::tr("Renegade configuration"));
     parser.addHelpOption();
     parser.addVersionOption();
 
@@ -77,6 +77,9 @@ int main(int argc, char *argv[])
         OpenW3D::Set_Config_File_Path_Override(iniPathBytes.constData());
     }
 
+    // Resolve the config file path before later arguments can change the working directory.
+    OpenW3D::Get_Config_File_Path();
+
     app.setWindowIcon(QIcon(QStringLiteral(":/wwconfig/wwconfig.ico")));
 
     int languageOverride = -1;
@@ -99,7 +102,7 @@ int main(int argc, char *argv[])
         const auto answer = QMessageBox::question(
             nullptr,
             QObject::tr("Auto Config"),
-            QObject::tr("No Renegade.ini was found. Run Auto Config now?"),
+            QObject::tr("No configuration file was found at:\n%1\n\nRun Auto Config now?").arg(configPath),
             QMessageBox::Yes | QMessageBox::No,
             QMessageBox::Yes);
         if (answer == QMessageBox::Yes) {

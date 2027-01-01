@@ -47,6 +47,7 @@ set(WWLIB_SRC
     systimer.cpp
     tagblock.cpp
     TARGA.CPP
+    tempfile.cpp
     textfile.cpp
     thread.cpp
     trim.cpp
@@ -54,7 +55,6 @@ set(WWLIB_SRC
     verchk.cpp
     widestring.cpp
     win.cpp
-    WWCOMUtil.cpp
     wwfile.cpp
     wwstring.cpp
     xpipe.cpp
@@ -141,7 +141,6 @@ set(WWLIB_SRC
     verchk.h
     widestring.h
     win.h
-    WWCOMUtil.h
     wwdialog.cpp
     wwdialog.h
     wwfile.h
@@ -150,6 +149,10 @@ set(WWLIB_SRC
     xpipe.h
     xstraw.h
 )
+
+if(WIN32)
+    list(APPEND WWLIB_SRC WWCOMUtil.cpp WWCOMUtil.h)
+endif()
 
 if(TARGET ffmpeg)
     list(APPEND WWLIB_SRC FFmpegFile.cpp FFmpegFile.h)
@@ -180,21 +183,3 @@ if(WIN32)
 endif()
 
 target_sources(wwlib PRIVATE ${WWLIB_SRC})
-
-if(BUILD_TESTING)
-    add_executable(wwlib_mempool_tests
-        tests/MempoolTests.cpp
-    )
-
-    target_link_libraries(wwlib_mempool_tests PRIVATE
-        wwlib
-        wwdebug
-        wwcommon
-    )
-
-    target_include_directories(wwlib_mempool_tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-
-    add_test(NAME wwlib_mempool_tests COMMAND wwlib_mempool_tests)
-endif()

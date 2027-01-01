@@ -114,7 +114,11 @@
 #include "specialbuilds.h"
 #include "wwdialog.h"
 #include "debugbreak.h"
+#include "gitinfo.h"
 #include <cstdio>
+#include <cinttypes>
+#include <filesystem>
+#include <regex>
 
 extern const char *VALUE_NAME_TEXTURE_FILTER_MODE;
 
@@ -138,10 +142,10 @@ extern const char *VALUE_NAME_TEXTURE_FILTER_MODE;
 /*
 ** This defines the subdirectory where the game will load all data from
 */
-const char *	DATA_SUBDIRECTORY			= "DATA/";
-const char *	SAVE_SUBDIRECTORY			= "DATA/SAVE/";
-const char *	CONFIG_SUBDIRECTORY		= "DATA/CONFIG/";
-const char *	MOVIES_SUBDIRECTORY		= "DATA/MOVIES/";
+const char DATA_SUBDIRECTORY[]			= "Data/";
+const char SAVE_SUBDIRECTORY[]			= "Data/save/";
+const char CONFIG_SUBDIRECTORY[]		= "Data/config/";
+const char MOVIES_SUBDIRECTORY[]		= "Data/Movies/";
 
 
 #define	STRINGS_FILENAME					"STRINGS.TDB"
@@ -151,11 +155,6 @@ const char *	MOVIES_SUBDIRECTORY		= "DATA/MOVIES/";
 ** DebugDisplayHandler
 */
 TextDebugDisplayHandlerClass				TextDisplayHandler;
-
-/*
-** Used to modify where game entries are kept in the registry.
-*/
-extern char DefaultRegistryModifier[1024];
 
 /*
 ** Static global lod settings for particles
@@ -208,45 +207,32 @@ void Append_To_Assert_History(const char * message)
 		return;
 	}
 
-	char line[2000] = "";
-
 	//
 	// Blank lines plus timestamp
 	//
-	::sprintf(line, "\n\nWhen:       %s\n", cMiscUtil::Get_Text_Time());
-	::fwrite(line, 1, ::strlen(line), file);
+	::fprintf(file, "\n\nWhen:       %s\n", cMiscUtil::Get_Text_Time());
 
 	//
 	// version #
 	//
-	::sprintf(line, "Version:    %d\n", DebugManager::Get_Version_Number());
-	::fwrite(line, 1, ::strlen(line), file);
+	::fprintf(file, "Version:    %d\n", DebugManager::Get_Version_Number());
 
 	//
 	// Full filename
 	//
-	char full_filename[MAX_PATH];
-	::GetModuleFileNameA(nullptr, full_filename, sizeof(full_filename));
-	::sprintf(line, "Filename:   %s\n", full_filename);
-	::fwrite(line, 1, ::strlen(line), file);
+	auto full_filename = cPathUtil::GetExecutableFile();
+	::fprintf(file, "Filename:   %s\n", full_filename.string().c_str());
 
 	//
 	// File size
 	//
-	HANDLE hfile = ::CreateFileA(full_filename, 0, 0, nullptr, OPEN_EXISTING, 0L, nullptr);
-	if (hfile != INVALID_HANDLE_VALUE)
-	{
-		DWORD file_size = ::GetFileSize(hfile, nullptr);
-		::CloseHandle(hfile);
-		::sprintf(line, "Filesize:   %ld\n", file_size);
-		::fwrite(line, 1, ::strlen(line), file);
-	}
+	uintmax_t file_size = std::filesystem::file_size(full_filename);
+	::fprintf(file, "Filesize:   %" PRIdMAX "\n", file_size);
 
 	//
 	// The assert message itself
 	//
-	::sprintf(line, "Assert:     %s\n", message);
-	::fwrite(line, 1, ::strlen(line), file);
+	::fprintf(file, "Assert:     %s\n", message);
 
 	::fclose(file);
 }
@@ -428,42 +414,31 @@ void	Construct_Directory_Structure(void)
 	//
 	//	Lookup the path of the executable
 	//
-	char path[MAX_PATH] = { 0 };
-	::GetModuleFileNameA (nullptr, path, sizeof (path));
+	auto path = cPathUtil::GetExecutableDirectory();
+	auto data_dir = path / "Data";
 
-	//
-	//	Strip off the filename
-	//
-	char *filename = ::strrchr (path, '\\');
-	if (filename != nullptr) {
-		filename[1] = 0;
-	}
-
-	StringClass data_dir(path,true);
-	data_dir += "data";
-
-	StringClass save_dir(data_dir +  "/save",true);
-	StringClass config_dir(data_dir +  "/config",true);
+	auto save_dir = data_dir / "save";
+	auto config_dir= data_dir / "config";
 
 	//
 	//	Create the data directory if necessary
 	//
 	if (!cPathUtil::PathExists (data_dir)) {
-		::CreateDirectoryA (data_dir, nullptr);
+		cPathUtil::EnsureDirectoryExists(data_dir);
 	}
 
 	//
 	//	Create the save directory if necessary
 	//
 	if (!cPathUtil::PathExists (save_dir)) {
-		::CreateDirectoryA (save_dir, nullptr);
+		cPathUtil::EnsureDirectoryExists(save_dir);
 	}
 
 	//
 	//	Create the config directory if necessary
 	//
 	if (!cPathUtil::PathExists (config_dir)) {
-		::CreateDirectoryA (config_dir, nullptr);
+		cPathUtil::EnsureDirectoryExists(config_dir);
 	}
 
 
@@ -473,20 +448,8 @@ void	Construct_Directory_Structure(void)
 static bool Verify_Log_Directory(const StringClass& folder)
 {
 	if (cPathUtil::PathExists(folder)) return true;
-	//HANDLE file;
-	//file = CreateFileA(folder, 0, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-	//if (file!=INVALID_HANDLE_VALUE) {
-	//	CloseHandle(file);
-	//	return true;
-	//}
 
-	if (CreateDirectoryA(folder,nullptr)) {
-		return true;
-	}
-	if (GetLastError() == ERROR_ALREADY_EXISTS) {
-		return(true);
-	}
-	return false;
+	return cPathUtil::EnsureDirectoryExists(folder.Peek_Buffer());
 }
 
 static bool Create_Log_File_Name(const StringClass& folder, StringClass& filename,bool use_numbering)
@@ -620,34 +583,14 @@ bool RestartNeeded = true;
  * HISTORY:                                                                                    *
  *   12/3/2001 11:26PM ST : Created                                                            *
  *=============================================================================================*/
-void Get_Version_Number(unsigned int * major, unsigned int * minor) {
-	unsigned int file_minor = 0;
-	unsigned int file_major = 1;
-	char filename[MAX_PATH];
-
-	GetModuleFileNameA(nullptr, filename, sizeof(filename));
-	DWORD dwHandle;
-	DWORD version_info_size = GetFileVersionInfoSizeA(filename, &dwHandle);
-	if (version_info_size == 0) {
-		return;
-	}
-	char *version_info_buffer = new char[version_info_size];
-	if (GetFileVersionInfoA(filename, 0, version_info_size, version_info_buffer)) {
-		VS_FIXEDFILEINFO * vs_fixed_file_info = nullptr;
-		UINT len = 0;
-		if (VerQueryValueA(version_info_buffer, "\\", reinterpret_cast<void **>(&vs_fixed_file_info), &len)) {
-			file_major = vs_fixed_file_info->dwFileVersionMS;
-			file_minor = vs_fixed_file_info->dwFileVersionLS;
-		}
-	}
-	delete[] version_info_buffer;
-
-	DebugManager::Set_Version_Number(file_major);
+void Get_Version_Number(unsigned int * major, unsigned int * minor)
+{
+	DebugManager::Set_Version_Number(GitMajor);
 	if (major != nullptr) {
-		*major = file_major;
+		*major = GitMajor;
 	}
 	if (minor != nullptr) {
-		*minor = file_minor;
+		*minor = GitMinor;
 	}
 }
 
@@ -768,31 +711,27 @@ bool Game_Init(void)
 	_TheSimpleFileFactory->Set_Strip_Path( true );
 
 	_RenegadeFileFactory.Add_FileFactory( &RenegadeBaseFileFactory, "" );
-	_RenegadeFileFactory.Add_FileFactory( new MixFileFactoryClass( "Always2.dat", &RenegadeBaseFileFactory ), "Always2.dat" );
-	_RenegadeFileFactory.Add_FileFactory( new MixFileFactoryClass( "Always.dbs", &RenegadeBaseFileFactory ), "Always.dbs" );
-	_RenegadeFileFactory.Add_FileFactory( new MixFileFactoryClass( "Always.dat", &RenegadeBaseFileFactory ), "Always.dat" );
 
-	//
-	//	Search for all mix files in the data directory
-	//
-	WIN32_FIND_DATAA find_info	= { 0 };
-	BOOL keep_going				= true;
-	HANDLE file_find				= nullptr;
-	for (file_find = ::FindFirstFileA ("data/*.mix", &find_info);
-		 (file_find != INVALID_HANDLE_VALUE) && keep_going;
-		  keep_going = ::FindNextFileA (file_find, &find_info))
-	{
-		//
-		//	Add this mix file to our mix file factory list
-		//
-		_RenegadeFileFactory.Add_FileFactory( new MixFileFactoryClass (find_info.cFileName, &RenegadeBaseFileFactory ), find_info.cFileName );
-	}
+	// Can't rely on casing being correct in case sensitive OS, so search for all of these in the directory iteration.
+	const std::regex adat_filter("^Always\\.dat$", std::regex::icase);
+	const std::regex a2dat_filter("^Always2\\.dat$", std::regex::icase);
+	const std::regex adbs_filter("^Always\\.dbs$", std::regex::icase);
+	const std::regex mix_filter("^.*\\.mix$", std::regex::icase);
 
-	//
-	//	Close the search handle
-	//
-	if (file_find != INVALID_HANDLE_VALUE) {
-		::FindClose (file_find);
+	for (const auto& entry : std::filesystem::directory_iterator("Data")) {
+			if (!entry.is_regular_file()) {
+				continue;
+			}
+			
+			std::string filename = entry.path().filename().string();
+
+			if (std::regex_match(filename, adat_filter) || std::regex_match(filename, a2dat_filter) 
+			|| std::regex_match(filename, adbs_filter) || std::regex_match(filename, mix_filter)) {
+					//
+					//	Add this mix file to our mix file factory list
+					//
+					_RenegadeFileFactory.Add_FileFactory( new MixFileFactoryClass (filename.c_str(), &RenegadeBaseFileFactory), filename.c_str());
+			}
 	}
 
 	_TheFileFactory = &_RenegadeFileFactory;
@@ -855,7 +794,7 @@ bool Game_Init(void)
 	default:
 		WWDEBUG_SAY(("WW3D::Init Failed!\r\n"));
 		::Show_Message_Box(MESSAGEBOX_BUTTONS_OK | MESSAGEBOX_SEVERITY_ERROR,
-			"DirectX 8.0 or later is required to play C&C:Renegade.",
+			"DirectX 9.0 or later is required to play C&C:Renegade.",
 			"Renegade Graphics Initialization Error.");
 		return false;
 	}
@@ -929,7 +868,7 @@ bool Game_Init(void)
 	bool dinput_avail = (ConsoleBox.Is_Exclusive()) ? false : true;
 
 	Input::Init(dinput_avail);
-	Input::Load_Registry( APPLICATION_SUB_KEY_NAME_CONTROLS );
+	Input::Load_Settings( APPLICATION_SUB_KEY_NAME_CONTROLS );
 	InputConfigMgrClass::Initialize();
 
 	//
@@ -1015,6 +954,7 @@ bool Game_Init(void)
 	// After TextDisplay is created, install the Display Handler
 	DebugManager::Set_Display_Handler(&TextDisplayHandler);
 
+#if defined(OPENW3D_WIN32)
 	// Load the accelerator table and hand it off to WWLIB.
 	// Note:  Accelerator tables that are loaded from resources (like
 	// we are doing here) do not need to be manually freed.  Windows
@@ -1023,6 +963,7 @@ bool Game_Init(void)
 	if (haccel) {
 		::Add_Accelerator (MainWindow, haccel);
 	}
+#endif
 
 	//WW3D::Set_Texture_Reduction( 1 );
 
@@ -1128,11 +1069,6 @@ char *Build_Registry_Location_String(const char *base, const char *modifier, con
 
 	WWASSERT(base != nullptr);
 	WWASSERT(sub != nullptr);
-
-
-	if (modifier == nullptr) {
-		modifier = DefaultRegistryModifier;
-	}
 
 	if (base && *base != 0) {
 		strcpy(_whole_registry_string, base);

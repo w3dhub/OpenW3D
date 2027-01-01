@@ -63,19 +63,12 @@
 /*
 ** Registry value names
 */
-#define	VALUE_NAME_RENDER_DEVICE_NAME					"RenderDeviceName"
-#define	VALUE_NAME_RENDER_DEVICE_WIDTH				"RenderDeviceWidth"
-#define	VALUE_NAME_RENDER_DEVICE_HEIGHT				"RenderDeviceHeight"
-#define	VALUE_NAME_RENDER_DEVICE_DEPTH				"RenderDeviceDepth"
-#define	VALUE_NAME_RENDER_DEVICE_WINDOWED			"RenderDeviceWindowed"
-#define	VALUE_NAME_RENDER_DEVICE_TEXTURE_DEPTH		"RenderDeviceTextureDepth"
-
-#define	VALUE_INI_RENDER_DEVICE_NAME					"Name"
-#define	VALUE_INI_RENDER_DEVICE_WIDTH				"Width"
-#define	VALUE_INI_RENDER_DEVICE_HEIGHT				"Height"
-#define	VALUE_INI_RENDER_DEVICE_DEPTH				"Depth"
-#define	VALUE_INI_RENDER_DEVICE_WINDOWED			"Windowed"
-#define	VALUE_INI_RENDER_DEVICE_TEXTURE_DEPTH		"TextureDepth"
+#define	VALUE_NAME_RENDER_DEVICE_NAME				"Name"
+#define	VALUE_NAME_RENDER_DEVICE_WIDTH				"Width"
+#define	VALUE_NAME_RENDER_DEVICE_HEIGHT				"Height"
+#define	VALUE_NAME_RENDER_DEVICE_DEPTH				"Depth"
+#define	VALUE_NAME_RENDER_DEVICE_WINDOWED			"Windowed"
+#define	VALUE_NAME_RENDER_DEVICE_TEXTURE_DEPTH		"TextureDepth"
 
 const unsigned MAX_TEXTURE_STAGES=2;
 
@@ -491,10 +484,10 @@ protected:
 	/*
 	** Internal functions
 	*/
-	static bool Find_Color_And_Z_Mode(int resx,int resy,int bitdepth,D3DFORMAT * set_colorbuffer,D3DFORMAT * set_zmode);
-	static bool Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT *mode);
-	static bool Find_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT *zmode);
-	static bool Test_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT zmode);
+	static bool Find_Color_And_Z_Mode(int resx,int resy,int bitdepth,D3DFORMAT * set_colorbuffer,D3DFORMAT * set_zmode, UINT adapter = D3DADAPTER_DEFAULT);
+	static bool Find_Color_Mode(D3DFORMAT colorbuffer, int resx, int resy, UINT *mode, UINT adapter);
+	static bool Find_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT *zmode, UINT adapter = D3DADAPTER_DEFAULT);
+	static bool Test_Z_Mode(D3DFORMAT colorbuffer,D3DFORMAT backbuffer, D3DFORMAT zmode, UINT adapter);
 	static void Compute_Caps(WW3DFormat display_format);
 
 	/*
