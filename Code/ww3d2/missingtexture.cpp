@@ -17,6 +17,7 @@
 */
 
 #include "missingtexture.h"
+#include "editorresources.h"
 #include "texture.h"
 #include "dx8wrapper.h"
 #include <d3dx9core.h>
@@ -124,10 +125,16 @@ void MissingTexture::_Init()
 	}
 
 	_MissingTexture=tex;
+#ifdef PARAM_EDITING_ON
+	Register_Editor_Resource(&_MissingTexture);
+#endif
 }
 
 void MissingTexture::_Deinit()
 {
+#ifdef PARAM_EDITING_ON
+	Unregister_Editor_Resource(&_MissingTexture);
+#endif
 	_MissingTexture->Release();
 	_MissingTexture=0;
 }
