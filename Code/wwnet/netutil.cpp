@@ -28,6 +28,7 @@
 #include "netutil.h" // I WANNA BE FIRST!
 
 #include <stdio.h>
+#include <algorithm>
 #include <cstring>
 
 #include "miscutil.h"
@@ -39,44 +40,25 @@
 #include "ini.h"
 #include "systimer.h"
 #include "fromaddress.h"
+#include <cinttypes>
 
 //
 // class statics
 //
-//const WORD cNetUtil::WS_VERSION_REQD = MAKEWORD(1, 1); // Winsock 1.1
-//USHORT cNetUtil::HeaderBytes;
-//USHORT cNetUtil::MaxPacketAppDataSize = MAX_LAN_PACKET_APP_DATA_SIZE;
-UINT cNetUtil::DefaultResendTimeoutMs = 200; // used for singleplayer
+unsigned cNetUtil::DefaultResendTimeoutMs = 200; // used for singleplayer
 bool cNetUtil::IsInternet = false;
 
 static const int INVALID_VALUE = -999;
 
-const USHORT	cNetUtil::NETSTATS_SAMPLE_TIME_MS									= 2000;
-const USHORT	cNetUtil::KEEPALIVE_TIMEOUT_MS										= 2000;
-const USHORT	cNetUtil::MAX_RESENDS													= 50;
-const USHORT	cNetUtil::MULTI_SENDS													= 10;
-const USHORT	cNetUtil::RESEND_TIMEOUT_LAN_MS										= 300;
-const USHORT	cNetUtil::RESEND_TIMEOUT_INTERNET_MS								= 500;
-const	ULONG		cNetUtil::CLIENT_CONNECTION_LOSS_TIMEOUT							= 15000;		// Milliseconds til client gives up on server
-const	ULONG		cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT							= 15000;		// Milliseconds til server gives up on client
-const	ULONG		cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT_LOADING_ALLOWANCE	= 45000;		// Milliseconds extra allowed til server gives up on loading client.
-
-
-//int cNetUtil::DefaultMultiSends							= INVALID_VALUE;
-//int cNetUtil::DefaultMaxResends							= INVALID_VALUE;
-//int cNetUtil::DefaultKeepaliveTimeoutMs				= INVALID_VALUE;
-//int cNetUtil::DesiredSendBufferSizeBytes				= INVALID_VALUE;
-//int cNetUtil::DesiredReceiveBufferSizeBytes			= INVALID_VALUE;
-//int cNetUtil::DefaultServerPort							= INVALID_VALUE;
-//int cNetUtil::MaxReceiveTimeMs							= INVALID_VALUE;
-
-//float cNetUtil::PriorityToleranceDownwards			= INVALID_VALUE;
-//float cNetUtil::PriorityToleranceUpwards				= INVALID_VALUE;
-//float cNetUtil::MaxTPCorrectionDownwards				= INVALID_VALUE;
-//float cNetUtil::MaxTPCorrectionUpwards					= INVALID_VALUE;
-//float cNetUtil::PriorityNoiseFactor						= INVALID_VALUE;
-//float cNetUtil::InitialThresholdPriority				= INVALID_VALUE;
-//float cNetUtil::PriorityGrowthPerSecond				= INVALID_VALUE;
+const uint16_t	cNetUtil::NETSTATS_SAMPLE_TIME_MS									= 2000;
+const uint16_t	cNetUtil::KEEPALIVE_TIMEOUT_MS										= 2000;
+const uint16_t	cNetUtil::MAX_RESENDS													= 50;
+const uint16_t	cNetUtil::MULTI_SENDS													= 10;
+const uint16_t	cNetUtil::RESEND_TIMEOUT_LAN_MS										= 300;
+const uint16_t	cNetUtil::RESEND_TIMEOUT_INTERNET_MS								= 500;
+const	unsigned		cNetUtil::CLIENT_CONNECTION_LOSS_TIMEOUT							= 15000;		// Milliseconds til client gives up on server
+const	unsigned		cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT							= 15000;		// Milliseconds til server gives up on client
+const	unsigned		cNetUtil::SERVER_CONNECTION_LOSS_TIMEOUT_LOADING_ALLOWANCE	= 45000;		// Milliseconds extra allowed til server gives up on loading client.
 
 char cNetUtil::WorkingAddressBuffer[]					= "";
 
@@ -86,7 +68,7 @@ char cNetUtil::WorkingAddressBuffer[]					= "";
 //
 #define ADD_CASE(exp)    case exp: ::sprintf(error_msg, #exp);  break;
 
-void cNetUtil::Wsa_Error([[maybe_unused]] LPCSTR sFile, [[maybe_unused]] unsigned uLine)
+void cNetUtil::Wsa_Error([[maybe_unused]] const char * sFile, [[maybe_unused]] unsigned uLine)
 {
    [[maybe_unused]] int err = wwnet::SocketGetLastError();
    WWDEBUG_SAY(("* %s:%d: WSA function returned error code: %s\n", sFile, uLine, Winsock_Error_Text(err)));
@@ -182,7 +164,7 @@ int g_c_wouldblock = 0;
 int g_c_nobufs = 0;
 */
 //-----------------------------------------------------------------------------
-bool cNetUtil::Send_Resource_Failure(LPCSTR sFile, unsigned uLine, int ret_code)
+bool cNetUtil::Send_Resource_Failure(const char * sFile, unsigned uLine, int ret_code)
 {
 	bool return_code = false;
 
@@ -210,7 +192,7 @@ bool cNetUtil::Send_Resource_Failure(LPCSTR sFile, unsigned uLine, int ret_code)
 }
 
 //-----------------------------------------------------------------------------
-bool cNetUtil::Would_Block(LPCSTR sFile, unsigned uLine, int ret_code)
+bool cNetUtil::Would_Block(const char * sFile, unsigned uLine, int ret_code)
 {
 	bool retcode = false;
 
@@ -278,8 +260,8 @@ bool cNetUtil::Is_Same_Address(struct sockaddr_in* p_address1, const struct sock
 }
 
 //-------------------------------------------------------------------------------
-void cNetUtil::Address_To_String(struct sockaddr_in* p_address, char * str, [[maybe_unused]] UINT len,
-   USHORT & port)
+void cNetUtil::Address_To_String(struct sockaddr_in* p_address, char * str, [[maybe_unused]] unsigned len,
+   uint16_t & port)
 {
 	WWASSERT(p_address != nullptr);
    WWASSERT(str != nullptr);
@@ -294,13 +276,13 @@ void cNetUtil::Address_To_String(struct sockaddr_in* p_address, char * str, [[ma
 }
 
 //-------------------------------------------------------------------------------
-LPCSTR cNetUtil::Address_To_String(ULONG ip)
+const char * cNetUtil::Address_To_String(uint32_t ip)
 {
 	IN_ADDR in_addr;
 	in_addr.s_addr = ip;
 	char * p = ::inet_ntoa(in_addr);
 	if (p == nullptr) {
-		::sprintf(WorkingAddressBuffer, "Invalid ip (%lu)", ip);
+		::sprintf(WorkingAddressBuffer, "Invalid ip (%" PRIu32 ")", ip);
 	} else {
 		::strcpy(WorkingAddressBuffer, p);
 	}
@@ -309,7 +291,7 @@ LPCSTR cNetUtil::Address_To_String(ULONG ip)
 }
 
 //-------------------------------------------------------------------------------
-void cNetUtil::String_To_Address(struct sockaddr_in* p_address, LPCSTR str, USHORT port)
+void cNetUtil::String_To_Address(struct sockaddr_in* p_address, const char * str, uint16_t port)
 {
 	WWASSERT(p_address != nullptr);
 	std::memset(p_address, 0, sizeof(struct sockaddr_in));
@@ -436,95 +418,6 @@ void cNetUtil::Set_Socket_Buffer_Sizes(SOCKET sock, int new_size)
    //WWDEBUG_SAY(("  SO_RCVBUF = %d\n", buffersize));
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-//-------------------------------------------------------------------------------
-void cNetUtil::Onetime_Init()
-{
-	FileClass * p_ini_file = _TheFileFactory->Get_File("netparams.ini");
-
-	if (p_ini_file != nullptr) {
-
-		INIClass netparams_ini(*p_ini_file);
-
-		WWASSERT(netparams_ini.Section_Count() == 1);
-
-		const LPCSTR SECTION_NAME = "Settings";
-
-		//NETSTATS_SAMPLE_TIME_MS					= netparams_ini.Get_Int(SECTION_NAME, "NETSTATS_SAMPLE_TIME_MS",				INVALID_VALUE);
-		//WWASSERT(NETSTATS_SAMPLE_TIME_MS > 0);
-
-		//RESEND_TIMEOUT_LAN_MS			= netparams_ini.Get_Int(SECTION_NAME, "RESEND_TIMEOUT_LAN_MS",		INVALID_VALUE);
-		//WWASSERT(RESEND_TIMEOUT_LAN_MS > 0);
-
-		//RESEND_TIMEOUT_INTERNET_MS	= netparams_ini.Get_Int(SECTION_NAME, "RESEND_TIMEOUT_INTERNET_MS", INVALID_VALUE);
-		//WWASSERT(RESEND_TIMEOUT_INTERNET_MS > 0);
-
-		//DefaultMultiSends						= netparams_ini.Get_Int(SECTION_NAME, "DefaultMultiSends",					INVALID_VALUE);
-		//WWASSERT(DefaultMultiSends > 0);
-
-		//DefaultMaxResends						= netparams_ini.Get_Int(SECTION_NAME, "DefaultMaxResends",					INVALID_VALUE);
-		//WWASSERT(DefaultMaxResends > 0);
-
-		//DefaultKeepaliveTimeoutMs			= netparams_ini.Get_Int(SECTION_NAME, "DefaultKeepaliveTimeoutMs",		INVALID_VALUE);
-		//WWASSERT(DefaultKeepaliveTimeoutMs > 0);
-
-		//DesiredSendBufferSizeBytes			= netparams_ini.Get_Int(SECTION_NAME, "DesiredSendBufferSizeBytes",		INVALID_VALUE);
-		//WWASSERT(DesiredSendBufferSizeBytes > 0);
-
-		//DESIRED_RECEIVE_BUFFER_SIZE_BYTES		= netparams_ini.Get_Int(SECTION_NAME, "DesiredReceiveBufferSizeBytes",	INVALID_VALUE);
-		//WWASSERT(DesiredReceiveBufferSizeBytes > 0);
-
-		//DefaultServerPort						= netparams_ini.Get_Int(SECTION_NAME, "DefaultServerPort",					INVALID_VALUE);
-		//WWASSERT(DefaultServerPort >= MIN_SERVER_PORT && DefaultServerPort <= MAX_SERVER_PORT);
-
-		//MaxReceiveTimeMs						= netparams_ini.Get_Int(SECTION_NAME, "MaxReceiveTimeMs",					INVALID_VALUE);
-		//WWASSERT(MaxReceiveTimeMs > 0);
-
-		//PriorityToleranceDownwards			= netparams_ini.Get_Float(SECTION_NAME, "PriorityToleranceDownwards",			INVALID_VALUE);
-		//WWASSERT(PriorityToleranceDownwards > -1 - MISCUTIL_EPSILON && PriorityToleranceDownwards < 1 + MISCUTIL_EPSILON);
-
-		//PriorityToleranceUpwards			= netparams_ini.Get_Float(SECTION_NAME, "PriorityToleranceUpwards",			INVALID_VALUE);
-		//WWASSERT(PriorityToleranceUpwards > -1 - MISCUTIL_EPSILON && PriorityToleranceUpwards < 1 + MISCUTIL_EPSILON);
-
-		//MaxTPCorrectionDownwards			= netparams_ini.Get_Float(SECTION_NAME, "MaxTPCorrectionDownwards",	INVALID_VALUE);
-		//WWASSERT(MaxTPCorrectionDownwards > -1 - MISCUTIL_EPSILON && MaxTPCorrectionDownwards < 1 + MISCUTIL_EPSILON);
-
-		//MaxTPCorrectionUpwards				= netparams_ini.Get_Float(SECTION_NAME, "MaxTPCorrectionUpwards",	INVALID_VALUE);
-		//WWASSERT(MaxTPCorrectionUpwards > -1 - MISCUTIL_EPSILON && MaxTPCorrectionUpwards < 1 + MISCUTIL_EPSILON);
-
-		//PriorityNoiseFactor					= netparams_ini.Get_Float(SECTION_NAME, "PriorityNoiseFactor",				INVALID_VALUE);
-		//WWASSERT(PriorityNoiseFactor >= -MISCUTIL_EPSILON);
-
-		//InitialThresholdPriority			= netparams_ini.Get_Float(SECTION_NAME, "InitialThresholdPriority",		INVALID_VALUE);
-		//WWASSERT(InitialThresholdPriority >= -MISCUTIL_EPSILON);
-
-		//PriorityNoiseFactor					= netparams_ini.Get_Float(SECTION_NAME, "PriorityNoiseFactor",				INVALID_VALUE);
-		//WWASSERT(PriorityNoiseFactor >= -MISCUTIL_EPSILON);
-
-		//PriorityGrowthPerSecond				= netparams_ini.Get_Float(SECTION_NAME, "PriorityGrowthPerSecond",		INVALID_VALUE);
-		//WWASSERT(PriorityGrowthPerSecond >= -MISCUTIL_EPSILON);
-
-		_TheFileFactory->Return_File(p_ini_file);
-	}
-}
-*/
-
 void cNetUtil::Create_Unbound_Socket(SOCKET & sock)
 {
    sock = ::socket(AF_INET, SOCK_DGRAM, 0);
@@ -546,7 +439,7 @@ void cNetUtil::Create_Unbound_Socket(SOCKET & sock)
 }
 
 //-------------------------------------------------------------------------------
-bool cNetUtil::Create_Bound_Socket(SOCKET & sock, USHORT port, struct sockaddr_in & local_address)
+bool cNetUtil::Create_Bound_Socket(SOCKET & sock, uint16_t port, struct sockaddr_in & local_address)
 {
    //
    // TSS - is all this necessary or is above function OK?
@@ -574,7 +467,7 @@ void cNetUtil::Close_Socket(SOCKET & sock)
 }
 
 //-----------------------------------------------------------------------------
-void cNetUtil::Broadcast(SOCKET & sock, USHORT port, cPacket & packet)
+void cNetUtil::Broadcast(SOCKET & sock, uint16_t port, cPacket & packet)
 {
    struct sockaddr_in broadcast_address;
    Create_Broadcast_Address(&broadcast_address, port);
@@ -590,7 +483,7 @@ void cNetUtil::Broadcast(SOCKET & sock, USHORT port, cPacket & packet)
 
 //-------------------------------------------------------------------------------
 void cNetUtil::Create_Broadcast_Address(struct sockaddr_in* p_broadcast_address,
-   USHORT port)
+   uint16_t port)
 {
    WWASSERT(p_broadcast_address != nullptr);
    std::memset(p_broadcast_address, 0, sizeof(struct sockaddr_in));
@@ -601,7 +494,7 @@ void cNetUtil::Create_Broadcast_Address(struct sockaddr_in* p_broadcast_address,
 }
 
 //-------------------------------------------------------------------------------
-void cNetUtil::Create_Local_Address(struct sockaddr_in* p_local_address, USHORT port)
+void cNetUtil::Create_Local_Address(struct sockaddr_in* p_local_address, uint16_t port)
 {
    WWASSERT(p_local_address != nullptr);
    std::memset(p_local_address, 0, sizeof(struct sockaddr_in));
@@ -617,13 +510,13 @@ bool cNetUtil::Get_Local_Address(struct sockaddr_in* p_local_address)
 	WWASSERT(p_local_address != nullptr);
 
 	/*
-	const USHORT MAX_ADDRESSES = 1;
+	const uint16_t MAX_ADDRESSES = 1;
 	int num_addresses = Get_Local_Tcpip_Addresses(p_local_address, MAX_ADDRESSES);
 
 	return (num_addresses == 1);
 	*/
 
-	const USHORT MAX_ADDRESSES = 10;
+	const uint16_t MAX_ADDRESSES = 10;
 	struct sockaddr_in local_address[MAX_ADDRESSES];
 	int num_addresses = Get_Local_Tcpip_Addresses(local_address, MAX_ADDRESSES);
 
@@ -661,7 +554,7 @@ void cNetUtil::Lan_Servicing(SOCKET & sock, LanPacketHandlerCallback p_callback)
 			//
 			// diagnostic
 			//
-			ULONG ip = packet.Get_From_Address_Wrapper()->FromAddress.sin_addr.s_addr;
+			unsigned ip = packet.Get_From_Address_Wrapper()->FromAddress.sin_addr.s_addr;
 			WWDEBUG_SAY(("cNetUtil::Lan_Servicing: %s\n", cNetUtil::Address_To_String(ip)));
 			*/
 

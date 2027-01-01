@@ -43,10 +43,7 @@
 #include <wwlib/Notify.h>
 #include <wwlib/widestring.h>
 
-namespace WOL
-{
 #include <wolapi/WOLAPI.h>
-}
 
 #include <list>
 
@@ -151,7 +148,7 @@ typedef enum
 	ChannelLeaving
 	} ChannelStatus;
 
-ChannelStatus GetChannelStatusFromHResult(HRESULT result);
+ChannelStatus GetChannelStatusFromHResult(WOL::WOLAPI_RESULT result);
 const unichar_t* GetChannelStatusDescription(ChannelStatus status);
 
 class ChannelEvent :

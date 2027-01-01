@@ -38,6 +38,8 @@
 #ifndef __WWCOMUTIL_H__
 #define __WWCOMUTIL_H__
 
+#ifdef _WIN32
+
 #include <oaidl.h>
 
 //! Invoke PropertyGet on IDispatch interface.
@@ -57,5 +59,7 @@ bool RegisterCOMServer(const char* dllName);
 
 //! Unregister COM in-process DLL server
 bool UnregisterCOMServer(const char* dllName);
+
+#endif // _WIN32
 
 #endif // __WWCOMUTIL_H__

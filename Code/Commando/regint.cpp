@@ -26,6 +26,7 @@
 
 #include "regint.h" // I WANNA BE FIRST!
 
+#include "openw3d.h"
 #include "string.h"
 #include "registry.h"
 #include "wwdebug.h"
@@ -42,7 +43,8 @@ cRegistryInt::cRegistryInt(const char *registry_location, const char *key_name, 
 	if (registry_location == nullptr) {
       strcpy(RegistryLocation, "");
       strcpy(KeyName, "");
-      Set(default_value);
+      Value = default_value;
+      Initialized = true;
    } else {
       WWASSERT(key_name != nullptr);
       WWASSERT(strlen(registry_location) < sizeof(RegistryLocation));
@@ -50,12 +52,8 @@ cRegistryInt::cRegistryInt(const char *registry_location, const char *key_name, 
       strcpy(RegistryLocation, registry_location);
       strcpy(KeyName, key_name);
 
-	   RegistryClass * registry = new RegistryClass(RegistryLocation);
-	   WWASSERT(registry != nullptr && registry->Is_Valid());
-      Value = registry->Get_Int(KeyName, default_value);
-   	delete registry;
-
-      Set(Value);
+      Value = default_value;
+      Initialized = false;
    }
 }
 
@@ -64,10 +62,27 @@ void cRegistryInt::Set(int value)
 {
    Value = value;
 
-   if (strcmp(RegistryLocation, "")) {
-	   RegistryClass * registry = new RegistryClass(RegistryLocation);
-	   WWASSERT(registry != nullptr && registry->Is_Valid());
-      registry->Set_Int(KeyName, Value);
-   	delete registry;
+   if (strcmp(RegistryLocation, "") != 0) {
+	   RegistryClass registry(RegistryLocation);
+	   WWASSERT(registry.Is_Valid());
+       registry.Set_Int(KeyName, Value);
    }
+   Initialized = true;
+}
+
+//-----------------------------------------------------------------------------
+int cRegistryInt::Get()
+{
+	if (!Initialized) {
+		WWASSERT(RegistryLocation[0] != '\0');
+		WWASSERT(KeyName[0] != '\0');
+		RegistryClass registry(RegistryLocation);
+		if (!registry.KeyExists(KeyName)) {
+			registry.Set_Int(KeyName, Value);
+		} else {
+			Value = registry.Get_Int(KeyName, Value);
+		}
+		Initialized = true;
+	}
+	return Value;
 }

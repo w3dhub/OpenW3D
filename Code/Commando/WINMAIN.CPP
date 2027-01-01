@@ -95,7 +95,6 @@
 
 #include "ServerSettings.h"
 #include "openw3d.h"
-#include "ini.h"
 #include "soutil.h"
 #include "pathutil.h"
 
@@ -156,6 +155,24 @@ int Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
 int main(int argc, char *argv[])
 {
 	WWMemoryLogClass::Init();	// This switches memlog from static to dynamic allocations mode
+
+	// The INI config path must be configured as early as possible.
+	if (!OpenW3D::Set_Config_File_Path_From_Command_Line(argc, argv)) {
+		fprintf(stderr, "Missing --ini argument\n");
+		cUserOptions::Print_Command_Line_Help(true);
+		return 1;
+	}
+
+	// Resolve the config file path before later arguments can change the working directory.
+	OpenW3D::Get_Config_File_Path();
+
+#if defined(OPENW3D_SDL3)
+	// Initialize SDL3 handling
+	if(!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_VIDEO)){
+		fprintf(stderr, "Unable to initialize SDL3");
+		return 1;
+	}
+#endif
 
 #ifdef _DEBUG
 	/*
@@ -258,6 +275,7 @@ static bool Graphics_Settings_Trouble_Shooting()
 		process->Wait();
 		bool success = *process->Return_Code() == 0;
 		delete process;
+		OpenW3D::Reload_Config();
 		return success;
 	}
 	return true;
@@ -270,9 +288,10 @@ static SharedObject *D3D9Lib = nullptr;
 
 static bool Video_Card_Driver_Check()
 {
-	INIClass ini(W3D_CONF_FILE);
+	RegistryClass render_registry(APPLICATION_SUB_KEY_NAME_RENDER);
+	if (!render_registry.Is_Valid()) return true;
 
-	int disabled=ini.Get_Int(W3D_SECTION_RENDER, "DriverVersionCheckDisabled", 0);
+	int disabled=render_registry.Get_Int( "DriverVersionCheckDisabled" );
 	if (disabled>=87) return true;
 
 	IDirect3D9* d3d=nullptr;
@@ -311,7 +330,7 @@ static bool Video_Card_Driver_Check()
 	//	Load the render device settings from the registry
 	//
 	char device_name[256] = { 0 };
-	ini.Get_String(W3D_SECTION_RENDER, VALUE_INI_RENDER_DEVICE_NAME, "", device_name, sizeof(device_name));
+	render_registry.Get_String( VALUE_NAME_RENDER_DEVICE_NAME, device_name, sizeof(device_name));
 
 	int adapter_count = d3d->GetAdapterCount();
 	for (int adapter_index=0; adapter_index<adapter_count; adapter_index++) {
@@ -362,9 +381,9 @@ static bool Video_Card_Driver_Check()
 	case DX8Caps::DRIVER_STATUS_GOOD:
 	case DX8Caps::DRIVER_STATUS_OK:
 	case DX8Caps::DRIVER_STATUS_UNKNOWN:
-		ini.Put_Int(W3D_SECTION_RENDER, "DriverVersionCheckDisabled", 87);
-		OpenW3D::Save_Config(ini);
+		render_registry.Set_Int( "DriverVersionCheckDisabled",87 );
 		return true;
+		break;
 	case DX8Caps::DRIVER_STATUS_BAD:
 		break;
 	}
@@ -385,6 +404,7 @@ static bool Video_Card_Driver_Check()
 		return true;
 	}
 	process->Wait();
+	OpenW3D::Reload_Config();
 	return process->Return_Code() == 0;
 }
 
@@ -686,6 +706,29 @@ LRESULT CALLBACK Main_Window_Proc( HWND hwnd, UINT message, WPARAM wParam, LPARA
  *=============================================================================================*/
 static BOOL Create_Main_Window(void)
 {
+#if defined(OPENW3D_SDL3)
+	SDL_Window* window = SDL_CreateWindow("Renegade - SDL",
+		800, 600,
+		0);
+	if(!window){
+		fprintf(stderr, "%s", SDL_GetError());
+		return FALSE;
+	}
+
+	SDL_PropertiesID props = SDL_GetWindowProperties(window);
+	HWND hwnd = static_cast<HWND>(SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+	if(!hwnd){
+		fprintf(stderr, "%s", SDL_GetError());
+		return FALSE;
+	}
+	MainWindow = hwnd;
+
+	if(!SDL_SetWindowRelativeMouseMode(window, true)){
+		fprintf(stderr, "%s", SDL_GetError());
+		return FALSE;
+	}
+
+#else
 	WNDCLASSA    wc;
 	BOOL        rc;
 
@@ -717,6 +760,7 @@ static BOOL Create_Main_Window(void)
 
 		SetFocus(MainWindow);
 	}
+#endif
 
 	return TRUE;
 }

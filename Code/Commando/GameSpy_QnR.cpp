@@ -75,17 +75,16 @@
 #include "GameSpyBanList.h"
 #include <gamespy/pt/pt.h>
 #include <gamespy/gcdkey/gcdkeys.h>
+// GameSpy defines snprintf on Windows. Clear it before <cstdio> imports the name.
+#ifdef snprintf
+#undef snprintf
+#endif
+
 #include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <memory>
 #include <thread>
-
-#ifdef _WIN32
-#ifdef snprintf
-#undef snprintf
-#endif
-#endif
 
 CGameSpyQnR GameSpyQnR;
 
@@ -184,7 +183,7 @@ CGameSpyQnR::~CGameSpyQnR()
 
 void CGameSpyQnR::LaunchArcade(void) {
 	const char *akey = "Software\\GameSpy\\GameSpy Arcade";
-	BOOL launched = false;
+	bool launched = false;
 	HKEY key = nullptr;
 	int result = 0;
 
@@ -262,7 +261,7 @@ void CGameSpyQnR::Init(void) {
 
 			ConsoleBox.Print("Initializing GameSpy Q&R\n");
 
-			BOOL test = false;
+			bool test = false;
 		// Init the GameSpy QnR engine
 		extern unsigned int g_ip_override;
 		char ipstr[32];
@@ -321,8 +320,8 @@ Simulates a main game loop
 *****************/
 void CGameSpyQnR::Think()
 {
-	static DWORD stime = (DWORD)(0 - BANLIST_RELOAD_TIME);
-	static DWORD ttime = 0;
+	static unsigned stime = (unsigned)(0 - BANLIST_RELOAD_TIME);
+	static unsigned ttime = 0;
 
 	if (TIMEGETTIME() - stime > BANLIST_RELOAD_TIME) {
 		GameSpyBanList.LoadBans();
@@ -363,7 +362,7 @@ void CGameSpyQnR::basic_callback(char *outbuf, int maxlen)
 	outbuf[0] = 0;
 
 	StringClass b(true);
-	b.Format("%d", BuildInfoClass::Get_Build_Number());
+	b.Format("%d", BuildInfoClass::Get_Network_Version_Number());
 	sprintf(outbuf, "\\gamename\\%s\\gamever\\%s", gamename, b.Peek_Buffer());
 //	sprintf(outbuf, "\\gamename\\%s\\gamever\\%s\\location\\%d", gamename, b.Peek_Buffer(), 1);
 
@@ -485,69 +484,16 @@ void CGameSpyQnR::rules_callback(char *outbuf, int maxlen)
 		StringClass value(true);
 		const char *zero = "0"; const char *one = "1";
 
-//		WideStringClass timelimit;
-//		The_Game()->Get_Time_Limit_Text(timelimit);
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "timeleft", timelimit)) break;
-
-//		value.Format("%d", The_Game()->Get_Time_Limit_Minutes());
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "timelimit", value)) break;
-
-//		if (b.Is_Empty()) {
-//			char filename[MAX_PATH];
-//			GetModuleFileNameA(nullptr, filename, sizeof(filename));
-//			VS_FIXEDFILEINFO version;
-//			GetVersionInfo(filename, &version);
-//			int ver = version.dwFileVersionMS;
-//
-//			b.Format("%s %s V%d.%3.3d(%s-%d)", "Win-X86", bname, (ver&0xffff0000)>>16, ver&0xffff,
-//				BuildInfoClass::Get_Builder_Initials(), BuildInfoClass::Get_Build_Number());
-//		}
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "Version", b)) break;
-
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "ServerMOTD", WideStringClass(The_Game()->Get_Motd()))) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "OwnerName", The_Game()->Get_Owner())) break;
 		value.Format("%d", (int)cUserOptions::BandwidthBps.Get());
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "BW", value)) break;
-//		int utime = time(nullptr) - StartTime;
-//		value.Format("%d:%d:%d:%d", utime/60/60/24, (utime/60/60)%24, (utime/60)%60, utime%60);
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "Uptime", value)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "CSVR", ConsoleBox.Is_Exclusive() ? one : zero)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "DED", The_Game()->IsDedicated.Get() ? one : zero)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "DG", The_Game()->DriverIsAlwaysGunner.Get() ? one : zero)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "password", The_Game()->IsPassworded.Get() ? one : zero)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "TC", The_Game()->IsTeamChangingAllowed.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "WeaponSpawning", The_Game()->SpawnWeapons.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "TeamRemix", The_Game()->RemixTeams.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "BuildingRepair", The_Game()->CanRepairBuildings.Get() ? one : zero)) break;
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "FF", The_Game()->IsFriendlyFirePermitted.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "BaseDestructionEndsGame", The_Game()->As_Cnc()->BaseDestructionEndsGame.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "BeaconPlacementEndsGame", The_Game()->As_Cnc()->BeaconPlacementEndsGame.Get() ? one : zero)) break;
-//		value.Format("%d", (int)The_Game()->Get_Radar_Mode());
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "RadarMode", value)) break;
 		value.Format("%d", The_Game()->As_Cnc()->Get_Starting_Credits());
 		if (!Append_InfoKey_Pair(outbuf, maxlen, "SC", value)) break;
-
-//		cTeam * p_team;
-//		for (SLNode<cTeam> * objnode = cTeamManager::Get_Team_Object_List()->Head()
-//				; objnode != nullptr; objnode = objnode->Next()) {
-//
-//			p_team = objnode->Data();
-//			WWASSERT(p_team != nullptr);
-//
-//			if (p_team->Get_Id() == PLAYERTYPE_GDI) {
-//				value.Format("%.0f", p_team->Get_Score());
-//				if (!Append_InfoKey_Pair(outbuf, maxlen, "GDI_Score", value)) break;
-//			} else if (p_team->Get_Id() == PLAYERTYPE_NOD) {
-//				value.Format("%.0f", p_team->Get_Score());
-//				if (!Append_InfoKey_Pair(outbuf, maxlen, "NOD_Score", value)) break;
-//			}
-//		}
-
-		// These don't apply to LAN/GameSpy Games
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "ClanMatch", The_Game()->IsClanGame.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "Laddered", The_Game()->IsLaddered.Get() ? one : zero)) break;
-//		if (!Append_InfoKey_Pair(outbuf, maxlen, "QuickMatch", The_Game()->Is_QuickMatch_Server() ? one : zero)) break;
-
 
 		break;
 
@@ -620,9 +566,9 @@ bool Resolve_Master_With_Timeout(const char *host, WORD port, sockaddr_in &out_a
 }
 } // anonymous namespace
 
-BOOL CGameSpyQnR::Parse_HeartBeat_List(const char *list, bool log_on_error) {
+bool CGameSpyQnR::Parse_HeartBeat_List(const char *list, bool log_on_error) {
 
-	BOOL master_added = false;
+	bool master_added = false;
 
 	char *str = new char[strlen(list)+1];
 	strcpy(str, list);
@@ -666,7 +612,7 @@ BOOL CGameSpyQnR::Parse_HeartBeat_List(const char *list, bool log_on_error) {
 	return master_added;
 }
 
-BOOL CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const char *value) {
+bool CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const char *value) {
 
 	WWASSERT(value);
 	WWASSERT(outbuf);
@@ -693,14 +639,14 @@ BOOL CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key,
 	return true;
 }
 
-BOOL CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const WideStringClass &value) {
+bool CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const WideStringClass &value) {
 	static StringClass text;
 
 	value.Convert_To(text);
 	return Append_InfoKey_Pair(outbuf, maxlen, key, text.Peek_Buffer());
 }
 
-BOOL CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const StringClass &value) {
+bool CGameSpyQnR::Append_InfoKey_Pair(char *outbuf, int maxlen, const char *key, const StringClass &value) {
 
 	return Append_InfoKey_Pair(outbuf, maxlen, key, value.Peek_Buffer());
 }

@@ -45,6 +45,7 @@
 #include "pointgr.h"
 #include "seglinerenderer.h"
 #include "linegrp.h"
+#include <algorithm>
 
 class ParticleEmitterClass;
 template<class T> struct ParticlePropertyStruct;

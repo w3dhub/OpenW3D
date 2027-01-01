@@ -4,6 +4,11 @@
 This project is a continuation of the "Command & Conquer: Renegade" game engine that was released as open source software by EA [here](https://github.com/electronicarts/CnC_Renegade).
 It is being developed to be more portable to other platforms, to fix bugs and to develop a platform to build other Renegade like games on top of.
 
+## API Documentation
+
+See the [documentation guide](docs/README.md) to generate the API reference locally
+and review documentation in pull requests.
+
 ## Dependencies
 
 OpenW3D makes use of several open source libraries to provide cross platform support.
@@ -25,7 +30,7 @@ For convenience we provide support for using vcpkg to install the required depen
 
 In addition to these, we also use these less commonly packaged libraries that are pulled in by the build system. You do not need to provide these manually unless you are building off line:
 
-[Crunch](https://github.com/binomialllc/crunch)
+[Crunch](https://github.com/DaemonEngine/crunch)
 
 [GameSpySDK](https://github.com/TheAssemblyArmada/GamespySDK)
 
@@ -42,6 +47,10 @@ It is also possible to build from various IDE by using the presets provided in `
 
 You can also create your own prests by creating and populating `CMakeUserPresets.json` in the root folder of the cloned repository. This is useful for development or testing purposes to create additional build options.
 See [cmake-presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html) for more information.
+
+## Tests
+
+See the [test guide](tests/README.md) for building, running, and adding automated tests.
 
 ## Running the Game
 
