@@ -43,7 +43,6 @@
 #ifndef COLTEST_H
 #define COLTEST_H
 
-#include "always.h"
 #include "castres.h"
 #include "lineseg.h"
 #include "aabox.h"

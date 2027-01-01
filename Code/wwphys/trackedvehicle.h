@@ -41,7 +41,6 @@
 #define TRACKEDVEHICLE_H
 
 
-#include "always.h"
 #include "vehiclephys.h"
 
 class TrackedVehicleDefClass;

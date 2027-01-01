@@ -42,7 +42,6 @@
 #ifndef	__COMCENTERGAMEOBJ_H
 #define	__COMCENTERGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

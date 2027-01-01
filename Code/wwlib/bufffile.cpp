@@ -35,7 +35,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include	"always.h"
 #include	"bufffile.h"
 #include	"wwdebug.h"
 #include	<string.h>

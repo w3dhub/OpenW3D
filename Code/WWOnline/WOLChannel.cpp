@@ -33,7 +33,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 #include <stdlib.h>
 #include "WOLChannel.h"
 #include "WOLString.h"

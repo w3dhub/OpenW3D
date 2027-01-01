@@ -40,7 +40,6 @@
 #ifndef DYNAMICANIMPHYS_H
 #define DYNAMICANIMPHYS_H
 
-#include "always.h"
 #include "decophys.h"
 #include "animcollisionmanager.h"
 #include "dynamicshadowmanager.h"

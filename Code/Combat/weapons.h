@@ -38,9 +38,6 @@
 #ifndef	WEAPONS_H
 #define	WEAPONS_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEOBJREF_H
    #include "gameobjref.h"

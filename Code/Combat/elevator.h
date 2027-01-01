@@ -38,9 +38,6 @@
 #ifndef	ELEVATOR_H
 #define	ELEVATOR_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	__ACCESSIBLE_PHYS_H
 	#include "accessiblephys.h"

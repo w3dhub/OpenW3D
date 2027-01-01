@@ -40,7 +40,6 @@
 #ifndef NODEFILT_H
 #define NODEFILT_H
 
-#include "always.h"
 #include <Max.h>
 
 /***************************************************************

@@ -40,7 +40,6 @@
 #ifndef DYNAMICSHADOWMANAGER_H
 #define DYNAMICSHADOWMANAGER_H
 
-#include "always.h"
 #include "vector3.h"
 
 

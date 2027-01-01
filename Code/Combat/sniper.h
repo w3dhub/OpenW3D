@@ -38,9 +38,6 @@
 #ifndef	SNIPER_H
 #define	SNIPER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 /*
 **

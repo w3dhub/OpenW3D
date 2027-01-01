@@ -36,7 +36,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include "always.h"
 #include <windows.h>
 #include "slavemaster.h"
 #include "wwdebug.h"

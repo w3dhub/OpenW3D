@@ -38,9 +38,6 @@
 #ifndef	GAMEOBJOBSERVER_H
 #define	GAMEOBJOBSERVER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #include <cstdint>
 

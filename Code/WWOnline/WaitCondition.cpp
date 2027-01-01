@@ -40,7 +40,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 
 #include "WaitCondition.h"
 #include "WOLString.h"

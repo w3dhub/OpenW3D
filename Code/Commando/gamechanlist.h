@@ -32,7 +32,6 @@
 #ifndef GAMECHANLIST_H
 #define GAMECHANLIST_H
 
-#include "always.h"
 #include "bittype.h"
 #include <WWOnline/RefPtr.h>
 

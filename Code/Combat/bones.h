@@ -38,9 +38,6 @@
 #ifndef	BONES_H
 #define	BONES_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 /*
 ** BONES MANAGER

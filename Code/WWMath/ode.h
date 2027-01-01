@@ -44,7 +44,6 @@
 #ifndef ODE_H
 #define ODE_H
 
-#include "always.h"
 #include "vector.h"
 #include "wwdebug.h"
 

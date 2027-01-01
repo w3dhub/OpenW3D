@@ -42,7 +42,6 @@
 #ifndef __NETWORK_OBJECT_FACTORY_H
 #define __NETWORK_OBJECT_FACTORY_H
 
-#include "always.h"
 #include "bittype.h"
 #include "wwpacket.h"
 

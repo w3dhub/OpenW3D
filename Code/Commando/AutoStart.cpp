@@ -35,7 +35,6 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include "always.h"
 #include "AutoStart.h"
 //#include "dlgmplangametype.h"
 #include "gameinitmgr.h"

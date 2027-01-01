@@ -40,10 +40,6 @@
 #ifndef VXLDBG_H
 #define VXLDBG_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include <Max.h>
 
 #ifndef SIMPDIB_H

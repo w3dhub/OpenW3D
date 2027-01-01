@@ -43,7 +43,6 @@
 #ifndef VISTABLEMGR_H
 #define VISTABLEMGR_H
 
-#include "always.h"
 #include "simplevec.h"
 
 class VisTableClass;

@@ -43,7 +43,6 @@
 #ifndef SHADER_H
 #define SHADER_H
 
-#include "always.h"
 
 #if defined (SR_OS_SOLARIS)
 #undef PASS_MAX

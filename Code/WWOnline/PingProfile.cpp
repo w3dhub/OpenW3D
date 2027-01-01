@@ -33,7 +33,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 #include "PingProfile.h"
 #include <WWOnline/WOLSession.h>
 #include <WWOnline/WOLServer.h>

@@ -38,7 +38,6 @@
 #ifndef	SOLDIEROBSERVER_H
 #define	SOLDIEROBSERVER_H
 
-#include "always.h"
 #include "persistentgameobjobserver.h"
 #include "vector3.h"
 #include "gameobjref.h"

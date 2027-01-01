@@ -44,7 +44,6 @@
 #ifndef EFFECTRECYCLER_H
 #define EFFECTRECYCLER_H
 
-#include "always.h"
 #include "robjlist.h"
 #include "multilist.h"
 #include "combatphysobserver.h"

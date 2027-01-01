@@ -42,7 +42,6 @@
 #ifndef	__REFINERYGAMEOBJ_H
 #define	__REFINERYGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

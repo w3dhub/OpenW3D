@@ -24,7 +24,6 @@
 #ifndef SORTING_RENDERER_H
 #define SORTING_RENDERER_H
 
-#include "always.h"
 
 struct SortingNodeStruct;
 class SphereClass;

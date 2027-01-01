@@ -41,10 +41,6 @@
 #define MOTION_H
 
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include <Max.h>
 
 #ifndef HIERSAVE_H

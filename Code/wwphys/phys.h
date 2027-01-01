@@ -43,7 +43,6 @@
 #ifndef PHYS_H
 #define PHYS_H
 
-#include "always.h"
 #include "refcount.h"
 #include "matrix3d.h"
 #include "physobserver.h"

@@ -42,7 +42,6 @@
 #ifndef __WRCFILE_H
 #define __WRCFILE_H
 
-#include "always.h"
 #include "wwfile.h"
 #include "win.h"
 

@@ -40,7 +40,6 @@
 #ifndef NATSOCK_H
 #define NATSOCK_H
 
-#include	"always.h"
 #include	"assert.h"
 #include	"vector.h"
 

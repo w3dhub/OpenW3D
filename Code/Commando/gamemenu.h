@@ -38,9 +38,6 @@
 #ifndef	GAMEMENU_H
 #define	GAMEMENU_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEMODE_H
 	#include "gamemode.h"

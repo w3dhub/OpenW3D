@@ -42,7 +42,6 @@
 #ifndef W3DMTL_H
 #define W3DMTL_H
 
-#include "always.h"
 #include "w3d_file.h"
 #include "vector.h"
 

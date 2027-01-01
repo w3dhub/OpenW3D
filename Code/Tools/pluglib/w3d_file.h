@@ -40,7 +40,6 @@
 #ifndef W3D_FILE_H
 #define W3D_FILE_H
 
-#include "always.h"
 
 #ifndef BITTYPE_H
 #include "bittype.h"

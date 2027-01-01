@@ -38,9 +38,6 @@
 #ifndef	MOVIE_H
 #define	MOVIE_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	GAMEMODE_H
 	#include "gamemode.h"

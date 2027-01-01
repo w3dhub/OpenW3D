@@ -42,7 +42,6 @@
 #ifndef SPHEREOBJ_H
 #define SPHEREOBJ_H
 
-#include "always.h"
 #include "rendobj.h"
 #include "w3d_file.h"
 #include "shader.h"

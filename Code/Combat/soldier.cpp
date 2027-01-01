@@ -100,6 +100,7 @@
 #include "ffactory.h"
 #include "realcrc.h"
 #include "colmathaabox.h" // Agressive inlining causes linker issues if this isn't here.
+#include "macroutils.h"
 #include <algorithm>
 
 /*

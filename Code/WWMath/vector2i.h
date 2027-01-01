@@ -43,7 +43,6 @@
 #ifndef VECTOR2I_H
 #define VECTOR2I_H
 
-#include "always.h"
 
 class Vector2i
 {

@@ -38,7 +38,6 @@
 #ifndef	SAVEGAME_H
 #define	SAVEGAME_H
 
-#include "always.h"
 #include "wwstring.h"
 #include "widestring.h"
 

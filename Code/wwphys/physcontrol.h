@@ -43,7 +43,6 @@
 #ifndef PHYSCONTROL_H
 #define PHYSCONTROL_H
 
-#include "always.h"
 #include "vector3.h"
 
 class	ChunkSaveClass;

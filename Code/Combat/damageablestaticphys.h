@@ -41,7 +41,6 @@
 #ifndef DAMAGEABLESTATICPHYS_H
 #define DAMAGEABLESTATICPHYS_H
 
-#include "always.h"
 #include "staticanimphys.h"
 #include "damage.h"
 

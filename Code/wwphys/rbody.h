@@ -20,7 +20,6 @@
 #ifndef RBODY_H
 #define RBODY_H
 
-#include "always.h"
 #include "movephys.h"
 #include "ode.h"
 #include "aabox.h"

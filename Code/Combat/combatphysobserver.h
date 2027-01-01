@@ -38,9 +38,6 @@
 #ifndef	COMBATPHYSOBSERVER_H
 #define	COMBATPHYSOBSERVER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	PHYSOBSERVER_H
 	#include "physobserver.h"

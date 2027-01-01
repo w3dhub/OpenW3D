@@ -40,10 +40,6 @@
 #ifndef VXL_H
 #define VXL_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include <Max.h>
 
 #ifndef NODELIST_H

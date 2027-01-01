@@ -25,7 +25,6 @@
 // Description:
 //
 //------------------------------------------------------------------------------------
-#include	"always.h"
 
 #include "connect.h" // I WANNA BE FIRST!
 

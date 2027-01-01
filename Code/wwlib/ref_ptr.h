@@ -43,10 +43,6 @@
 #ifndef REF_PTR_H
 #define REF_PTR_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 /*
 	RefCountPtr<T> is a smart pointer for reference counted objects.
 

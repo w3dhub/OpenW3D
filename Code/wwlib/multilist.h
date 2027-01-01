@@ -45,7 +45,6 @@
 #ifndef MULTILIST_H
 #define MULTILIST_H
 
-#include "always.h"
 #include "mempool.h"
 #include <assert.h>
 

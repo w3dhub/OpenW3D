@@ -38,10 +38,6 @@
 #ifndef INIT_H
 #define INIT_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include "ffactory.h"
 
 

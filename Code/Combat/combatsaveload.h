@@ -38,9 +38,6 @@
 #ifndef	COMBATSAVELOAD_H
 #define	COMBATSAVELOAD_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SAVELOADSUBSYSTEM_H
 	#include "saveloadsubsystem.h"

@@ -39,7 +39,6 @@
 #pragma once
 #endif
 
-#include "always.h"
 #include "wwstring.h"
 
 #ifndef __SYSTEM_INFO_LOG_H

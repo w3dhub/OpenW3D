@@ -40,7 +40,6 @@
 #ifndef VISSECTORSAMPLER_H
 #define VISSECTORSAMPLER_H
 
-#include "always.h"
 #include "vector3.h"
 
 class RenderObjClass;

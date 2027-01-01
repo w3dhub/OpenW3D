@@ -47,7 +47,6 @@
 #ifndef PROJECTILE_H
 #define PROJECTILE_H
 
-#include "always.h"
 #include "movephys.h"
 #include "ode.h"
 

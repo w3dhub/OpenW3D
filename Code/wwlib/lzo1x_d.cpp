@@ -61,7 +61,6 @@
    markus.oberhumer@jk.uni-linz.ac.at
  */
 
-#include	"always.h"
 #include	"lzo1x.h"
 #include	<assert.h>
 

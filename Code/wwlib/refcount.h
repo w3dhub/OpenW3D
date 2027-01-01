@@ -41,10 +41,6 @@
 #ifndef REFCOUNT_H
 #define REFCOUNT_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #ifndef LISTNODE_H
 #include "listnode.h"
 #endif

@@ -45,7 +45,6 @@
 #define STEALTHEFFECT_H
 
 
-#include "always.h"
 #include "materialeffect.h"
 #include "vector2.h"
 #include "matrixmapper.h"

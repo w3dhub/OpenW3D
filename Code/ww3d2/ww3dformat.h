@@ -46,7 +46,6 @@
 #ifndef WW3DFORMAT_H
 #define WW3DFORMAT_H
 
-#include "always.h"
 #include "wwstring.h"
 
 class Vector4;

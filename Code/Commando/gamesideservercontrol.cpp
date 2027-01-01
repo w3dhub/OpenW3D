@@ -36,7 +36,6 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 
-#include "always.h"
 #include "gamesideservercontrol.h"
 #include "registry.h"
 #include "_globals.h"

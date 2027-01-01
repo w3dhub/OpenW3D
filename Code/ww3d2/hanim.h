@@ -44,7 +44,6 @@
 #ifndef HANIM_H
 #define HANIM_H
 
-#include "always.h"
 #include "quat.h"
 #include "refcount.h"
 #include "w3d_file.h"

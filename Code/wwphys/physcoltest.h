@@ -42,7 +42,6 @@
 #ifndef PHYSCOLTEST_H
 #define PHYSCOLTEST_H
 
-#include "always.h"
 #include "coltest.h"
 
 class PhysClass;

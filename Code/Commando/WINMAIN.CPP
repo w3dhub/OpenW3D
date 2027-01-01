@@ -46,6 +46,10 @@
 #include "WINMAIN.H"
 #define _WIN32_WINDOWS 0x0401
 #include "winmain_compat.h"
+#ifdef FREEDEDICATEDSERVER
+#include "console/ConsoleHost.h"
+#include "console/Utf8Arguments.h"
+#endif
 #if defined(OPENW3D_WIN32)
 #include <windows.h>
 #elif defined(OPENW3D_SDL3)
@@ -154,6 +158,15 @@ int Top_Level_Exception_Filter(EXCEPTION_POINTERS *e_info)
  *=============================================================================================*/
 int main(int argc, char *argv[])
 {
+#if defined(FREEDEDICATEDSERVER) && defined(_WIN32)
+	OpenW3D::Utf8Arguments arguments;
+	if (!arguments.Args) {
+		fprintf(stderr, "Could not convert command line to UTF-8\n");
+		return 1;
+	}
+	argc = arguments.Count;
+	argv = arguments.Args;
+#endif
 	WWMemoryLogClass::Init();	// This switches memlog from static to dynamic allocations mode
 
 	// The INI config path must be configured as early as possible.
@@ -229,6 +242,18 @@ int main(int argc, char *argv[])
 		cUserOptions::Print_Command_Line_Help(false);
 		return 0;
 	}
+
+#ifdef FREEDEDICATEDSERVER
+	OpenW3D::ConsoleHost console_host;
+	if (!console_host.Initialize(SlaveMaster.Am_I_Slave())) {
+		fprintf(stderr, "%s\n", console_host.Last_Error().c_str());
+		return 1;
+	}
+	ConsoleBox.Set_Host(&console_host);
+	struct DetachConsoleHost {
+		~DetachConsoleHost() { ConsoleBox.Set_Host(nullptr); }
+	} detach_console_host;
+#endif
 
 #if WEBBROWSER_ENABLED
 #ifdef _DEBUG // Denzil - DO NOT COMPILE INTO FINAL BUILD
@@ -537,7 +562,10 @@ LRESULT CALLBACK Main_Window_Proc( HWND hwnd, UINT message, WPARAM wParam, LPARA
 	**	Pass this message through to the input handler. If the message
 	**	was processed and requires no further action, then return with
 	**	this information.
+	**
+	**	SDL3 builds pass SDL events to the input handler from the main loop instead.
 	*/
+#if defined(OPENW3D_WIN32)
 	if (_TheWWUIInput && Input::Is_Console_Enabled () == false) {
 		LRESULT result = 0;
 
@@ -547,6 +575,7 @@ LRESULT CALLBACK Main_Window_Proc( HWND hwnd, UINT message, WPARAM wParam, LPARA
 			return result;
 		}
 	}
+#endif
 
 	switch (message )
 	{
@@ -707,6 +736,10 @@ LRESULT CALLBACK Main_Window_Proc( HWND hwnd, UINT message, WPARAM wParam, LPARA
 static BOOL Create_Main_Window(void)
 {
 #if defined(OPENW3D_SDL3)
+	// WWUI draws the IME composition string and candidate list itself, so
+	// have SDL send those to us rather than showing the system IME windows.
+	SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition,candidates");
+
 	SDL_Window* window = SDL_CreateWindow("Renegade - SDL",
 		800, 600,
 		0);

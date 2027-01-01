@@ -44,7 +44,6 @@
 #ifndef SCREENFADEMANAGER_H
 #define SCREENFADEMANAGER_H
 
-#include "always.h"
 
 class Vector3;
 class	ChunkSaveClass;

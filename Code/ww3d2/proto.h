@@ -43,7 +43,6 @@
 #ifndef PROTO_H
 #define PROTO_H
 
-#include "always.h"
 #include <stdlib.h>
 #include "w3d_file.h"
 

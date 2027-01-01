@@ -38,9 +38,6 @@
 #ifndef	INVENTORY_H
 #define	INVENTORY_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef	SIMPLEVEC_H
 	#include "simplevec.h"

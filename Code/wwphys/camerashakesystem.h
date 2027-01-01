@@ -41,7 +41,6 @@
 #define CAMERASHAKESYSTEM_H
 
 
-#include "always.h"
 #include "vector3.h"
 #include "multilist.h"
 #include "mempool.h"

@@ -39,7 +39,6 @@
 #ifndef NATADDR_H
 #define NATADDR_H
 
-#include "always.h"
 
 #ifdef WWASSERT
 #ifndef fw_assert

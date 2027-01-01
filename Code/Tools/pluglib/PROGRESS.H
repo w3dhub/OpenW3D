@@ -39,7 +39,6 @@
 #ifndef PROGRESS_H
 #define PROGRESS_H
 
-#include "always.h"
 
 class Progress_Meter_Class
 {

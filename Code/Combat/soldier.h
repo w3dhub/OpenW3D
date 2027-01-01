@@ -38,9 +38,6 @@
 #ifndef	SOLDIER_H
 #define	SOLDIER_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef SMARTGAMEOBJ_H
 	#include "smartgameobj.h"

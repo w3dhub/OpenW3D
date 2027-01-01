@@ -34,7 +34,6 @@
 *
 ******************************************************************************/
 
-#include "always.h"
 #include "ScriptRegistrar.h"
 #include "ScriptFactory.h"
 #include "DPrint.h"

@@ -40,7 +40,7 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-#include	"always.h"
+#include	"macroutils.h"
 #include	<windows.h>
 #include "systimer.h"
 #include <snmp.h>

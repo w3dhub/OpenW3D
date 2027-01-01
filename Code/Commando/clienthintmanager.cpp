@@ -37,6 +37,7 @@
 
 #include "clienthintmanager.h"
 
+#include "alloca_compat.h"
 #include "cshint.h"
 #include "cnetwork.h"
 #include "combat.h"

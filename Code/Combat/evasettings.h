@@ -38,7 +38,6 @@
 #ifndef	EVASETTINGS_H
 #define	EVASETTINGS_H
 
-#include "always.h"
 #include "definition.h"
 #include "rect.h"
 #include "render2d.h"

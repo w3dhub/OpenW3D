@@ -29,7 +29,6 @@
 #define BITPACKER_H
 
 
-#include "always.h"
 #include <cstdint>
 
 static constexpr int MAX_BITS = 8 * sizeof(uint32_t);

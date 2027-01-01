@@ -43,7 +43,6 @@
 #ifndef DECOPHYS_H
 #define DECOPHYS_H
 
-#include "always.h"
 #include "dynamicphys.h"
 #include "pscene.h"
 #include "wwdebug.h"

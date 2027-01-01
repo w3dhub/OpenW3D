@@ -44,7 +44,6 @@
 #ifndef MESH_H
 #define MESH_H
 
-#include "always.h"
 #include "rendobj.h"
 #include "bittype.h"
 #include "w3derr.h"

@@ -40,7 +40,6 @@
 #ifndef PHYSDECALSYS_H
 #define PHYSDECALSYS_H
 
-#include "always.h"
 #include "vector.h"
 #include "simplevec.h"
 #include "multilist.h"

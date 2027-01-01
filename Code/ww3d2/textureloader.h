@@ -24,7 +24,6 @@
 #pragma once
 #endif
 
-#include "always.h"
 #include "texture.h"
 
 class StringClass;

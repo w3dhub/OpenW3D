@@ -38,10 +38,6 @@
 #ifndef SIMPDIB_H
 #define SIMPDIB_H
 
-#ifndef ALWAYS_H
-#include "always.h"
-#endif
-
 #include <Max.h>
 
 #ifndef WIN_H

@@ -40,7 +40,6 @@
 #ifndef	__VEHICLEFACTORYGAMEOBJ_H
 #define	__VEHICLEFACTORYGAMEOBJ_H
 
-#include "always.h"
 #include "building.h"
 
 

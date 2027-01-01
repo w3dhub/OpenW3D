@@ -40,7 +40,6 @@
 #ifndef VISOPTPROGRESS_H
 #define VISOPTPROGRESS_H
 
-#include "always.h"
 
 
 /**

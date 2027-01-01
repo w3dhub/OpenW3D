@@ -40,7 +40,6 @@
 #ifndef PHYSRESOURCEMGR_H
 #define PHYSRESOURCEMGR_H
 
-#include "always.h"
 #include "shader.h"
 
 class TextureClass;

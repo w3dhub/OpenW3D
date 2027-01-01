@@ -43,7 +43,6 @@
 #ifndef PHYSOBSERVER_H
 #define PHYSOBSERVER_H
 
-#include "always.h"
 
 class	PhysClass;
 class RenderObjClass;

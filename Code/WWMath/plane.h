@@ -43,7 +43,6 @@
 #ifndef PLANE_H
 #define PLANE_H
 
-#include "always.h"
 #include "vector3.h"
 #include "sphere.h"
 

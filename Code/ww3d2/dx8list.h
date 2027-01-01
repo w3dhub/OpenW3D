@@ -45,7 +45,6 @@
 #ifndef DX8LIST_H
 #define DX8LIST_H
 
-#include "always.h"
 #include "multilist.h"
 
 

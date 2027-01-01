@@ -44,7 +44,6 @@
 #ifndef STATICANIMPHYS_H
 #define STATICANIMPHYS_H
 
-#include "always.h"
 #include "staticphys.h"
 #include "wwstring.h"
 #include "projectormanager.h"

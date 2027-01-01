@@ -42,10 +42,6 @@
 #ifndef NETHANDLER_H
 #define NETHANDLER_H
 
-#ifndef ALWAYS_H
-	#include "always.h"
-#endif
-
 #ifndef COMBAT_H
    #include "combat.h"
 #endif

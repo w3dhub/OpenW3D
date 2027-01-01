@@ -38,9 +38,6 @@
 #ifndef	ARMEDGAMEOBJ_H
 #define	ARMEDGAMEOBJ_H
 
-#ifndef	ALWAYS_H
-	#include "always.h"
-#endif
 
 #ifndef PHYSICALGAMEOBJ_H
 	#include "physicalgameobj.h"

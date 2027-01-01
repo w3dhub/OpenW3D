@@ -50,7 +50,6 @@
 
 #ifdef _WIN32
 
-#include	"always.h"
 #include <windows.h>
 #include	"assert.h"
 #include "cpudetect.h"
